@@ -17,7 +17,7 @@ export default function ImpressumIndex() {
 
         <p>
           <b>Verantwortlich für diese Website:</b> Vincent Cui, Gymnasium zum
-          Altenforst, Klasse 10b
+          Altenforst, Klasse EF
         </p>
 
         <p>
@@ -33,7 +33,7 @@ export default function ImpressumIndex() {
         <h2>Redaktionelle Verantwortung</h2>
 
         <p>
-          <b>Idee:</b> Ouijdan Hussein, Gymnasium zum Altenforst, Klasse 10b
+          <b>Idee:</b> Ouijdan Hussein, Gymnasium zum Altenforst, Klasse EF
         </p>
 
         <p>
@@ -43,12 +43,12 @@ export default function ImpressumIndex() {
 
         <p>
           <b>Website, Technik und Design:</b> Vincent Cui, Gymnasium zum
-          Altenforst, Klasse 10b
+          Altenforst, Klasse EF
         </p>
 
         <p>
           <b>Rechtliches, Datenschutz und Copyright:</b> Vincent Cui,
-          Gymnasium zum Altenforst, Klasse 10b
+          Gymnasium zum Altenforst, Klasse EF
         </p>
 
         <p>
