@@ -45,9 +45,8 @@ Für neue Artikel gilt die interne Arbeitsanleitung „So stelle ich einen Artik
 
 ## Dokumentation
 
-- [Architektur](docs/ARCHITECTURE.md) – Systemübersicht und Build-Pipeline
-- [Technisches Handbuch](docs/TECHNICAL.md) – Funktionsweise, Entwicklung, Betrieb und Fehlerbehebung
-
+- [Architektur](dokumentation/ARCHITECTURE.md) – Systemübersicht und Build-Pipeline
+  
 ## Lizenz
 
 Der Quellcode steht unter der [MIT-Lizenz](LICENSE). Rechte an redaktionellen Inhalten und Bildern sind gesondert zu beachten.
