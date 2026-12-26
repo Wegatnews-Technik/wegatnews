@@ -10,10 +10,8 @@ import {
   FiInfo,
   FiUploadCloud,
 } from "react-icons/fi";
-import { getNextPostNumber } from "@/lib/posts";
-
-export const TARGET_WIDTH = 1200;
-export const TARGET_HEIGHT = 800;
+import { getNextPostNumber } from "../../lib/posts";
+import { ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT } from "../../lib/images";
 
 export function getStaticProps() {
   return { props: { defaultPostNumber: getNextPostNumber() } };
@@ -27,7 +25,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
 
   const [fileName, setFileName] = useState(defaultPostNumber);
 
-  const [originalSize, setOriginalSize] = useState([TARGET_WIDTH, TARGET_HEIGHT]);
+  const [originalSize, setOriginalSize] = useState([ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT]);
 
   const fileNameValid = /^\d+$/.test(fileName.trim());
 
@@ -74,8 +72,8 @@ export default function ImageConverterPage({ defaultPostNumber }) {
 
       const canvas = document.createElement("canvas");
 
-      canvas.width = TARGET_WIDTH;
-      canvas.height = TARGET_HEIGHT;
+      canvas.width = ARTICLE_IMAGE_WIDTH;
+      canvas.height = ARTICLE_IMAGE_HEIGHT;
 
       const ctx = canvas.getContext("2d");
 
@@ -85,19 +83,22 @@ export default function ImageConverterPage({ defaultPostNumber }) {
 
       ctx.fillStyle = "#ffffff";
 
-      ctx.fillRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
+      ctx.fillRect(0, 0, ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT);
 
       setOriginalSize([imageBitmap.width, imageBitmap.height]);
 
-      const scale = Math.max(TARGET_WIDTH / imageBitmap.width, TARGET_HEIGHT / imageBitmap.height);
+      const scale = Math.max(
+        ARTICLE_IMAGE_WIDTH / imageBitmap.width,
+        ARTICLE_IMAGE_HEIGHT / imageBitmap.height,
+      );
 
       const drawWidth = imageBitmap.width * scale;
 
       const drawHeight = imageBitmap.height * scale;
 
-      const offsetX = (TARGET_WIDTH - drawWidth) / 2;
+      const offsetX = (ARTICLE_IMAGE_WIDTH - drawWidth) / 2;
 
-      const offsetY = (TARGET_HEIGHT - drawHeight) / 2;
+      const offsetY = (ARTICLE_IMAGE_HEIGHT - drawHeight) / 2;
 
       ctx.drawImage(imageBitmap, offsetX, offsetY, drawWidth, drawHeight);
 
@@ -148,8 +149,8 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <h1>Bildconverter</h1>
 
             <p>
-              Bilder automatisch auf {TARGET_WIDTH} × {TARGET_HEIGHT} px zuschneiden und als WebP
-              speichern.
+              Bilder automatisch auf {ARTICLE_IMAGE_WIDTH} × {ARTICLE_IMAGE_HEIGHT} px zuschneiden
+              und als WebP speichern.
             </p>
           </div>
         </header>
@@ -284,12 +285,12 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                     src={result.url}
                     className="converter-image"
                     alt="Konvertiertes Bild"
-                    width={TARGET_WIDTH}
-                    height={TARGET_HEIGHT}
+                    width={ARTICLE_IMAGE_WIDTH}
+                    height={ARTICLE_IMAGE_HEIGHT}
                   />
 
                   <p className="converter-image-meta">
-                    {TARGET_WIDTH} × {TARGET_HEIGHT} px · {result.sizeKB} KB
+                    {ARTICLE_IMAGE_WIDTH} × {ARTICLE_IMAGE_HEIGHT} px · {result.sizeKB} KB
                   </p>
                 </article>
               ) : null}

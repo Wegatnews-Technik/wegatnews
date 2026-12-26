@@ -1,10 +1,10 @@
-import Link from "next/link";
-import ShareButton from "../../components/layout/ShareButton";
-import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
-import PostHead from "../../components/seo/PostHead";
-import PostTags from "../../components/blog/PostTags";
 import Image from "next/image";
-import { TARGET_WIDTH, TARGET_HEIGHT } from "../tools/converter";
+import Link from "next/link";
+import PostTags from "../../components/blog/PostTags";
+import ShareButton from "../../components/layout/ShareButton";
+import PostHead from "../../components/seo/PostHead";
+import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
+import { ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT } from "../../lib/images";
 
 export default function Post({ post }) {
   return (
@@ -19,8 +19,8 @@ export default function Post({ post }) {
                 src={post.image}
                 alt={post.title}
                 className="post-image"
-                width={TARGET_WIDTH}
-                height={TARGET_HEIGHT}
+                width={ARTICLE_IMAGE_WIDTH}
+                height={ARTICLE_IMAGE_HEIGHT}
               />
             </div>
           ) : null}
