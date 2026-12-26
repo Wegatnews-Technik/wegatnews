@@ -1,28 +1,15 @@
-import { getHighestPostNumber } from "../../lib/posts";
 import dynamic from "next/dynamic";
 import Head from "next/head";
-import { useCallback, useEffect, useState } from "react";
-import {
-  FiAlertTriangle,
-  FiCalendar,
-  FiCode,
-  FiDownload,
-  FiLink,
-  FiSettings,
-  FiTag,
-  FiEdit3,
-  FiUser,
-  FiX,
-} from "react-icons/fi";
+import { useState } from "react";
+import { FiAlertTriangle, FiCode, FiDownload, FiEdit3 } from "react-icons/fi";
+import MetadataFields from "../../components/editor/MetadataFields";
+import TagFields from "../../components/editor/TagFields";
+import { createSlug, serializePost, validatePost } from "../../lib/markdown";
+import { getHighestPostNumber } from "../../lib/posts";
 
 export async function getStaticProps() {
-  const defaultPostNumber = (Number(getHighestPostNumber()) + 1).toString();
-
-  return {
-    props: {
-      defaultPostNumber: defaultPostNumber,
-    },
-  };
+  const defaultPostNumber = String(Number(getHighestPostNumber()) + 1);
+  return { props: { defaultPostNumber } };
 }
 
 const MarkdownCkEditor = dynamic(() => import("../../components/MarkdownCkEditor"), {
@@ -30,196 +17,41 @@ const MarkdownCkEditor = dynamic(() => import("../../components/MarkdownCkEditor
   loading: () => <div className="editor-loading">Editor lädt ...</div>,
 });
 
-function normalizeText(value, { singleLine = false, trim = false } = {}) {
-  let text = String(value || "")
-    .replace(/[\u200B-\u200D\uFEFF\u2060]/g, "")
-    .replace(/\u00AD/g, "")
-    .replace(/[\u00A0\u1680\u180E\u2000-\u200A\u202F\u205F\u3000]/g, " ")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\u2028\u2029]/g, "\n");
-
-  if (singleLine) {
-    return trim ? text.replace(/\s+/g, " ").trim() : text.replace(/\s+/g, " ");
-  }
-
-  return text
-    .split("\n")
-    .map((line) => line.replace(/[\t ]+/g, " ").trim())
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-function yamlString(value) {
-  if (value === undefined || value === null) {
-    return '""';
-  }
-
-  return `"${normalizeText(value, {
-    singleLine: true,
-    trim: true,
-  }).replace(/"/g, '\\"')}"`;
-}
-
-function createSlug(value) {
-  return normalizeText(value, {
-    singleLine: true,
-    trim: true,
-  })
-    .toLowerCase()
-    .trim()
-    .replace(/ä/g, "ae")
-    .replace(/ö/g, "oe")
-    .replace(/ü/g, "ue")
-    .replace(/ß/g, "ss")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-function sanitizeMarkdown(markdown) {
-  return normalizeText(markdown)
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-const DEFAULT_TAGS = ["Informativ", "Meinung", "Umfrage", "Buchrezension"];
-
-function markdownToPlainText(markdown) {
-  return String(markdown || "")
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/`[^`]*`/g, " ")
-    .replace(/!\[[^\]]*]\([^)]*\)/g, " ")
-    .replace(/\[[^\]]*]\([^)]*\)/g, " ")
-    .replace(/[#>*_~`[\]()\-+.!|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 export default function EditorPage({ defaultPostNumber }) {
-  const today = new Date().toISOString().split("T")[0];
-
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-
-  const [title, setTitle] = useState("");
-  const [articleNumber, setArticleNumber] = useState(defaultPostNumber);
-  const [slug, setSlug] = useState("");
-  const [date, setDate] = useState(today);
-  const [author, setAuthor] = useState("");
-  const [imageSource, setImageSource] = useState("");
-  const [preview, setPreview] = useState("");
-  const [tagInput, setTagInput] = useState("");
+  const [fields, setFields] = useState(() => ({
+    title: "",
+    articleNumber: defaultPostNumber,
+    date: new Date().toISOString().split("T")[0],
+    author: "",
+    imageSource: "",
+    preview: "",
+  }));
   const [tags, setTags] = useState([]);
   const [contentMarkdown, setContentMarkdown] = useState("");
-  const [markdown, setMarkdown] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  const titleTooLong = title.length > 70;
-  const previewTooLong = preview.length > 120;
+  const slug = createSlug(fields.title);
+  const post = { ...fields, slug, tags, contentMarkdown };
+  const validation = validatePost(post);
+  const markdown = serializePost(post);
 
-  const plainTextContent = markdownToPlainText(contentMarkdown);
+  function updateFields(changes) {
+    setFields((current) => ({ ...current, ...changes }));
+  }
 
-  const articleNumberValid = /^\d+$/.test(articleNumber.trim());
+  function downloadMarkdown() {
+    if (!validation.canDownload) return;
 
-  const isValidPost =
-    title.trim() &&
-    !titleTooLong &&
-    articleNumberValid &&
-    preview.trim() &&
-    !previewTooLong &&
-    author.trim() &&
-    slug.trim() &&
-    plainTextContent;
-
-  useEffect(() => {
-    setSlug(createSlug(title));
-  }, [title]);
-
-  const addTagValue = (value) => {
-    const cleaned = normalizeText(value, {
-      singleLine: true,
-      trim: true,
-    });
-
-    if (!cleaned) {
-      return;
-    }
-
-    setTags((previous) => (previous.includes(cleaned) ? previous : [...previous, cleaned]));
-  };
-
-  const addTag = () => {
-    addTagValue(tagInput);
-    setTagInput("");
-  };
-
-  const removeTag = (tagToRemove) => {
-    setTags((previous) => previous.filter((tag) => tag !== tagToRemove));
-  };
-
-  const handleTagKeyDown = (event) => {
-    if (event.key === "Enter" || event.key === ",") {
-      event.preventDefault();
-
-      addTag();
-    }
-
-    if (event.key === "Backspace" && !tagInput && tags.length > 0) {
-      setTags((previous) => previous.slice(0, -1));
-    }
-  };
-
-  const buildMarkdown = useCallback(() => {
-    const cleanContentMarkdown = sanitizeMarkdown(contentMarkdown);
-
-    return [
-      "---",
-      `title: ${yamlString(title)}`,
-      `articleNumber: ${yamlString(articleNumber)}`,
-      `slug: ${yamlString(slug)}`,
-      `date: ${yamlString(date)}`,
-      `author: ${yamlString(author)}`,
-      `image: ${yamlString(`/article-images/${articleNumber.trim()}.webp`)}`,
-      `image_source: ${yamlString(imageSource)}`,
-      `preview: ${yamlString(preview)}`,
-      `tags: [${tags.map((tag) => yamlString(tag)).join(", ")}]`,
-      "---",
-      "",
-      cleanContentMarkdown,
-    ].join("\n");
-  }, [title, articleNumber, slug, date, author, imageSource, preview, tags, contentMarkdown]);
-
-  useEffect(() => {
-    setMarkdown(buildMarkdown());
-  }, [buildMarkdown]);
-
-  const downloadMarkdown = () => {
-    if (!isValidPost) {
-      return;
-    }
-
-    const md = buildMarkdown();
-
-    const blob = new Blob([md], {
-      type: "text/markdown;charset=utf-8",
-    });
-
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-
     const link = document.createElement("a");
-
     link.href = url;
-    link.download = `${articleNumber.trim()}.md`;
-
+    link.download = `${fields.articleNumber.trim()}.md`;
     document.body.appendChild(link);
-
     link.click();
     link.remove();
-
     URL.revokeObjectURL(url);
-  };
+  }
 
   return (
     <>
@@ -246,280 +78,38 @@ export default function EditorPage({ defaultPostNumber }) {
         </header>
 
         <div className="tool-card editor-card">
-          <div className="editor-field">
-            <div className="editor-label-row">
-              <label htmlFor="editor-title" className="tool-label">
-                Titel
-              </label>
-
-              <span className={`editor-char-count ${titleTooLong ? "is-error" : ""}`.trim()}>
-                {title.length}/70
-              </span>
-            </div>
-
-            <input
-              id="editor-title"
-              type="text"
-              placeholder="Titel des Artikels"
-              value={title}
-              onChange={(event) =>
-                setTitle(
-                  normalizeText(event.target.value, {
-                    singleLine: true,
-                  }),
-                )
-              }
-              className={`tool-input ${titleTooLong ? "tool-input-error" : ""}`.trim()}
-            />
-          </div>
-
-          <div className="editor-field-grid">
-            <div className="editor-field">
-              <label htmlFor="editor-article-number" className="tool-label">
-                Artikelnummer
-              </label>
-
-              <input
-                id="editor-article-number"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder="z. B. 44"
-                value={articleNumber}
-                onChange={(event) =>
-                  setArticleNumber(
-                    normalizeText(event.target.value, {
-                      singleLine: true,
-                      trim: true,
-                    }),
-                  )
-                }
-                className={`tool-input ${
-                  articleNumber.trim() && !articleNumberValid ? "tool-input-error" : ""
-                }`.trim()}
-              />
-            </div>
-
-            <div className="editor-field">
-              <label htmlFor="editor-date" className="tool-label">
-                <FiCalendar aria-hidden="true" />
-                Datum
-              </label>
-
-              <input
-                id="editor-date"
-                type="date"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-                className="tool-input"
-              />
-            </div>
-          </div>
-
-          {articleNumber.trim() && !articleNumberValid ? (
-            <div className="editor-message editor-message-error">
-              <FiAlertTriangle aria-hidden="true" />
-
-              <span>Die Artikelnummer darf nur Zahlen enthalten.</span>
-            </div>
-          ) : null}
-
-          <div className="editor-field-grid">
-            <div className="editor-field">
-              <label htmlFor="editor-author" className="tool-label">
-                <FiUser aria-hidden="true" />
-                Autor
-              </label>
-
-              <input
-                id="editor-author"
-                type="text"
-                placeholder="Clara, 10. Klasse"
-                value={author}
-                onChange={(event) =>
-                  setAuthor(
-                    normalizeText(event.target.value, {
-                      singleLine: true,
-                    }),
-                  )
-                }
-                className="tool-input"
-              />
-            </div>
-
-            <div className="editor-field">
-              <label htmlFor="editor-image-source" className="tool-label">
-                <FiLink aria-hidden="true" />
-                Bildquelle
-              </label>
-
-              <input
-                id="editor-image-source"
-                type="text"
-                placeholder="Link zur rechtlichen Bildquelle"
-                value={imageSource}
-                onChange={(event) =>
-                  setImageSource(
-                    normalizeText(event.target.value, {
-                      singleLine: true,
-                    }),
-                  )
-                }
-                className="tool-input"
-              />
-            </div>
-          </div>
-
-          <div className="editor-field">
-            <div className="editor-label-row">
-              <label htmlFor="editor-preview" className="tool-label">
-                Vorschautext
-              </label>
-
-              <span className={`editor-char-count ${previewTooLong ? "is-error" : ""}`.trim()}>
-                {preview.length}/120
-              </span>
-            </div>
-
-            <textarea
-              id="editor-preview"
-              rows={3}
-              placeholder="Ein kurzer Einstieg, der neugierig macht ..."
-              value={preview}
-              onChange={(event) =>
-                setPreview(
-                  normalizeText(event.target.value, {
-                    singleLine: true,
-                  }),
-                )
-              }
-              className={`tool-input editor-textarea ${previewTooLong ? "tool-input-error" : ""}`.trim()}
-            />
-          </div>
-
-          <div className="editor-field">
-            <div className="tool-label">
-              <FiTag aria-hidden="true" />
-              Tags
-            </div>
-
-            <div className="editor-tag-defaults">
-              {DEFAULT_TAGS.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => (tags.includes(tag) ? removeTag(tag) : addTagValue(tag))}
-                  className={`editor-tag-default-button ${
-                    tags.includes(tag) ? "enabled-tag" : ""
-                  }`.trim()}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setAdvancedOpen((previous) => !previous)}
-            className="editor-advanced-toggle"
-            aria-expanded={advancedOpen}
-          >
-            <FiSettings aria-hidden="true" />
-
-            {advancedOpen ? "Advanced schließen" : "Advanced"}
-          </button>
-
-          {advancedOpen ? (
-            <div className="editor-advanced-panel">
-              <div className="editor-field">
-                <label htmlFor="editor-custom-tag" className="tool-label">
-                  <FiTag aria-hidden="true" />
-                  Eigene Tags
-                </label>
-
-                <div className="editor-tags-box">
-                  {tags.map((tag) => (
-                    <span key={tag} className="editor-tag-chip">
-                      {tag}
-
-                      <button
-                        type="button"
-                        onClick={() => removeTag(tag)}
-                        className="editor-tag-remove"
-                        aria-label={`Tag ${tag} entfernen`}
-                      >
-                        <FiX aria-hidden="true" />
-                      </button>
-                    </span>
-                  ))}
-
-                  <input
-                    id="editor-custom-tag"
-                    value={tagInput}
-                    onChange={(event) =>
-                      setTagInput(
-                        normalizeText(event.target.value, {
-                          singleLine: true,
-                          trim: true,
-                        }),
-                      )
-                    }
-                    onKeyDown={handleTagKeyDown}
-                    onBlur={addTag}
-                    placeholder="Tag hinzufügen"
-                    className="editor-tag-input"
-                  />
-                </div>
-              </div>
-
-              <div className="editor-field">
-                <label htmlFor="editor-slug" className="tool-label">
-                  <FiLink aria-hidden="true" />
-                  Slug
-                </label>
-
-                <input
-                  id="editor-slug"
-                  value={slug}
-                  readOnly
-                  className="tool-input editor-read-only"
-                />
-              </div>
-            </div>
-          ) : null}
+          <MetadataFields fields={fields} onChange={updateFields} validation={validation} />
+          <TagFields
+            tags={tags}
+            setTags={setTags}
+            slug={slug}
+            advancedOpen={advancedOpen}
+            onToggleAdvanced={() => setAdvancedOpen((open) => !open)}
+          />
         </div>
 
-        <div className="editor-writing-section">
-          <div className="editor-section-heading">
-            <div>
-              <h2>Artikeltext</h2>
+        <h2>Artikeltext</h2>
+        <p>
+          Prüfe nach dem Einfügen aus Word besonders Listen sowie Fett- und Kursivformatierungen.
+        </p>
+        <MarkdownCkEditor value={contentMarkdown} onChange={setContentMarkdown} />
 
-              <p>
-                Prüfe nach dem Einfügen aus Word besonders Listen sowie Fett- und
-                Kursivformatierungen.
-              </p>
-            </div>
-          </div>
-
-          <MarkdownCkEditor value={contentMarkdown} onChange={setContentMarkdown} />
-        </div>
-
-        {!isValidPost ? (
+        {!validation.canDownload && (
           <div className="editor-message editor-message-warning">
             <FiAlertTriangle aria-hidden="true" />
 
             <span>
-              Download gesperrt — Titel, Artikelnummer, Vorschau, Autor und Artikeltext prüfen.
+              Download gesperrt — Titel, Artikelnummer, Datum, Vorschau, Autor und Artikeltext
+              prüfen.
             </span>
           </div>
-        ) : null}
+        )}
 
         <div className="editor-actions-row">
           <button
             type="button"
             onClick={downloadMarkdown}
-            disabled={!isValidPost}
+            disabled={!validation.canDownload}
             className="tool-button editor-download-button"
           >
             <FiDownload aria-hidden="true" />
@@ -527,7 +117,7 @@ export default function EditorPage({ defaultPostNumber }) {
           </button>
         </div>
 
-        {advancedOpen ? (
+        {advancedOpen && (
           <div className="editor-markdown-preview">
             <div className="editor-section-heading editor-section-heading-inline">
               <FiCode aria-hidden="true" />
@@ -537,7 +127,7 @@ export default function EditorPage({ defaultPostNumber }) {
 
             <pre className="editor-preview-box">{markdown}</pre>
           </div>
-        ) : null}
+        )}
       </section>
     </>
   );

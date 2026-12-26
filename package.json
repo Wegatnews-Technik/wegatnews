@@ -16,7 +16,8 @@
     "format:check": "prettier --check \"**/*.{js,mjs,ts,css}\"",
     "lint": "eslint",
     "test": "npx playwright test",
-    "generate-rss": "node scripts/generate-rss.js"
+    "generate-rss": "node scripts/generate-rss.js",
+    "test:unit": "node --test \"unit/*.test.js\""
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^11.1.2",
