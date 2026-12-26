@@ -134,8 +134,8 @@ jobs:
 
           Der Ordner /neuer-post wird in diesem Pull Request geleert.
 
-          Netlify sollte für diesen Pull Request automatisch einen Deploy Preview erzeugen.
+          Cloudflare Pages erstellt für diesen Pull Request automatisch eine Vorschau.
 
-          Wenn der Preview passt, entweder den grünen Merge-Button nutzen oder kommentieren:
+          Wenn die Vorschau passt, nutze den grünen Merge-Button oder schreibe folgenden Kommentar:
 
           /publish"

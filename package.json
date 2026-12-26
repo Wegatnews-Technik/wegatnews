@@ -11,7 +11,7 @@
     "prebuild": "npm run generate-rss",
     "build": "next build",
     "postbuild": "next-sitemap",
-    "start": "next start",
+    "start": "serve out --listen tcp://127.0.0.1:3000 --no-clipboard",
     "format": "prettier --write \"**/*.{js,mjs,ts,css}\"",
     "format:check": "prettier --check \"**/*.{js,mjs,ts,css}\"",
     "lint": "eslint",
@@ -40,6 +40,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.2.12",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "serve": "14.2.8"
   }
 }
