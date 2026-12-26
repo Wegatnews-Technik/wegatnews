@@ -3,11 +3,9 @@ import { writeFileSync } from "fs";
 import { getAllPosts } from "../lib/posts.js";
 import { POSTS_PER_PAGE } from "../lib/pagination.js";
 
-
 const SITE_URL = "https://wegatnews.de";
 const SITE_TITLE = "WE G(A)T NEWS - Die Schülerzeitung am GAT";
-const SITE_DESCRIPTION =
-  "Willkommen auf wegatnews, der digitalen Schülerzeitung am Altenforst.";
+const SITE_DESCRIPTION = "Willkommen auf wegatnews, der digitalen Schülerzeitung am Altenforst.";
 
 const posts = getAllPosts().slice(0, POSTS_PER_PAGE);
 
@@ -34,9 +32,7 @@ posts.forEach((post) => {
     link: `${SITE_URL}/blog/${post.slug}/`,
     description: post.preview,
     image: `${SITE_URL}${post.image}`,
-    author: [
-      { name: post.author },
-    ],
+    author: [{ name: post.author }],
     category: categories,
     date: new Date(post.date),
   });

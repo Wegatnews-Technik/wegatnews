@@ -4,11 +4,11 @@ import { CATEGORIES } from "../../lib/categories";
 import CategoryPage from "../../components/blog/CategoryPage";
 
 export function getStaticPaths() {
-  const paths = Object.entries(CATEGORIES).map(category => {
+  const paths = Object.entries(CATEGORIES).map((category) => {
     return {
       params: {
         category: category[0],
-      }
+      },
     };
   });
 

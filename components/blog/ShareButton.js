@@ -1,10 +1,10 @@
 import { FiShare2 } from "react-icons/fi";
 
-export default function ShareButton({ post, className = "blog-entry-share" }) {
+export default function ShareButton({ post, currentPage = false }) {
   const label = post.type === "poster" ? "Poster" : "Artikel";
 
   async function handleShare() {
-    const url = `${window.location.origin}/blog/${post.slug}`;
+    const url = currentPage ? window.location.href : `${window.location.origin}/blog/${post.slug}`;
 
     try {
       if (navigator.share) {
@@ -24,7 +24,7 @@ export default function ShareButton({ post, className = "blog-entry-share" }) {
     <button
       type="button"
       onClick={handleShare}
-      className={className}
+      className="share-button"
       aria-label={`${label} ${post.title} teilen`}
       title={`${label} teilen`}
     >

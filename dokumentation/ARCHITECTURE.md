@@ -1,6 +1,6 @@
 # Architektur
 
-[Zurück zur README](../README.md) · [Technisches Handbuch](TECHNICAL.md)
+[Zurück zur README](../README.md) · [Tests und Build](../README.md#tests-und-build)
 
 ## Systemübersicht
 
@@ -14,7 +14,7 @@
 | Suche | Clientseitige Suche über Artikelmetadaten |
 | Redaktions-Tools | CKEditor 5, Markdown-Export, Canvas/WebP-Konvertierung |
 | SEO und Feeds | `next/head`, Open Graph, `next-sitemap`, `feed` |
-| Qualitätssicherung | ESLint, Playwright |
+| Qualitätssicherung | Prettier, ESLint, Node.js-Tests, Playwright |
 | Versionsverwaltung | GitHub, Branches, Pull Requests |
 | Hosting und Statistik | Cloudflare Pages, Umami Cloud |
 
@@ -23,11 +23,12 @@
 ```text
 pages/          Routen, statische Seitengenerierung, Tools
 components/     Layout, Artikelübersichten, SEO, Editor
-lib/            Artikeldaten, Kategorien, Pagination
+lib/            Artikeldaten, Kategorien, Pagination, Slugs, Markdown-Export, Bildmaße
 posts/          Markdown-Artikel
 public/         Artikelbilder, weitere Assets, RSS-Feed
 styles/         Globale CSS-Dateien
-scripts/        RSS-Generierung
+scripts/        Artikelprüfung und RSS-Generierung
+unit/           Unit-Tests für die Artikellogik
 tests/          End-to-End-Tests
 ```
 
@@ -52,7 +53,7 @@ flowchart TD
         N -->|Generiert über npm-Skripte| S
     end
 
-    Q["Qualitätssicherung<br/>ESLint · Playwright"]
+    Q["Qualitätssicherung<br/>Prettier · ESLint · Node.js-Tests · Playwright"]
     W["wegatnews.de"]
     U["Umami Analytics"]
 
@@ -63,6 +64,7 @@ flowchart TD
     C -->|Veröffentlicht Website| W
     W -->|Sendet Nutzungsdaten| U
 ```
+
 ## Build-Konfiguration
 
 | Konfiguration | Wert |
@@ -73,7 +75,15 @@ flowchart TD
 | React Compiler / Strict Mode | Aktiviert |
 | Next.js-Bildoptimierung | Deaktiviert (`unoptimized: true`) |
 | Produktionsbranch | `main` |
-| Laufzeit auf dem Hosting | Statische Dateien; keine Next.js-Serverlaufzeit |
+| Laufzeit auf dem Hosting | Cloudflare Pages liefert statische Dateien aus. |
+
+`npm run build` führt drei Schritte aus, die in [package.json](../package.json) definiert sind.
+
+1. `prebuild` [prüft alle Artikel](../lib/validate-posts.js). Wenn die Prüfung erfolgreich ist, erzeugt [generate-rss.js](../scripts/generate-rss.js) den Feed in `public/feed.xml`.
+2. `build` erzeugt mit `next build` die statischen Seiten und kopiert die Dateien aus `public/` nach `out/`.
+3. `postbuild` schreibt mit `next-sitemap` die Sitemaps und `robots.txt` direkt nach `out/`.
+
+`npm start` stellt den fertigen Export mit `serve` lokal bereit. `npm run dev` startet den Next.js-Entwicklungsserver und überspringt die Build-Schritte.
 
 ## Datenfluss und Routen
 

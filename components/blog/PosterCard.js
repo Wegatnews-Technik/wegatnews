@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { FiX } from "react-icons/fi";
 import ShareButton from "./ShareButton";
-import { POSTER_WIDTH, POSTER_HEIGHT } from "@/lib/imageSizes";
+import { POSTER_WIDTH, POSTER_HEIGHT } from "../../lib/images";
 
 export default function PosterCard({ post }) {
   const dialogRef = useRef(null);
@@ -30,9 +30,7 @@ export default function PosterCard({ post }) {
           />
         </button>
 
-        <figcaption className="poster-caption">
-          {post.preview}
-        </figcaption>
+        <figcaption className="poster-caption">{post.preview}</figcaption>
       </figure>
 
       <div className="poster-footer">
