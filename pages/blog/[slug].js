@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FiShare2 } from "react-icons/fi";
 import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
 import PostHead from "../../components/seo/PostHead";
+import PostTags from "../../components/blog/PostTags";
 import Image from "next/image";
 import { TARGET_WIDTH, TARGET_HEIGHT } from "../tools/converter";
 
@@ -56,15 +57,7 @@ export default function Post({ post }) {
                 <FiShare2 aria-hidden="true" />
               </button>
 
-              {post.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  className={`${tag} tag`}
-                  href={`/${tag === "Umfrage" ? "umfragen" : tag.toLowerCase()}`}
-                >
-                  {tag}
-                </Link>
-              ))}
+              <PostTags tags={post.tags} />
             </div>
           </div>
         </header>

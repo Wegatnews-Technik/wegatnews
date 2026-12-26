@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { FiLink, FiSettings, FiTag, FiX } from "react-icons/fi";
+import { CATEGORY_TAGS } from "../../lib/categories";
 import { normalizeSingleLine } from "../../lib/markdown";
-
-const DEFAULT_TAGS = ["Informativ", "Meinung", "Umfrage", "Buchrezension"];
 
 export default function TagFields({ tags, setTags, slug, advancedOpen, onToggleAdvanced }) {
   const [tagInput, setTagInput] = useState("");
@@ -39,7 +38,7 @@ export default function TagFields({ tags, setTags, slug, advancedOpen, onToggleA
         </div>
 
         <div className="editor-tag-defaults">
-          {DEFAULT_TAGS.map((tag) => {
+          {CATEGORY_TAGS.map((tag) => {
             const selected = tags.includes(tag);
             return (
               <button

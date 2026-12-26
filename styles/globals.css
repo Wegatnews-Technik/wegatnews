@@ -350,7 +350,7 @@ ul.archiv li + li {
   transition: filter var(--transition-fast);
 }
 
-.tag:hover {
+a.tag:hover {
   color: var(--color-surface);
   filter: brightness(0.88);
 }
