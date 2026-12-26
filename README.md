@@ -43,7 +43,9 @@ Für Browser-Tests einmalig `npx playwright install` ausführen. Bei laufender V
 
 ## Artikel und Deployment
 
-Artikel liegen in `posts/`, zugehörige Bilder in `public/article-images/`.
+Artikel und Titelbild haben dieselbe Nummer, zum Beispiel `posts/62.md` und `public/article-images/62.webp`.
+`npm run validate-posts` prüft Dateinamen, Artikelnummern, Slugs, Pflichtfelder, Datum, Bildpfade und Tags. Die Prüfung läuft auch vor jedem Build. Bei Fehlern nennt sie die betroffenen Dateien und stoppt den Build. Eigene Tags ohne Kategorieseite erzeugen nur eine Warnung und erscheinen als Text.
+
 Änderungen werden über Branches und Pull Requests eingereicht. Cloudflare Pages stellt Vorschauen bereit und veröffentlicht Änderungen auf `main`.
 Für neue Artikel gilt die interne Arbeitsanleitung „So stelle ich einen Artikel hoch“.
 

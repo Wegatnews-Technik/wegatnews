@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prebuild": "npm run generate-rss",
+    "prebuild": "npm run validate-posts && npm run generate-rss",
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "serve out --listen tcp://127.0.0.1:3000 --no-clipboard",
@@ -16,6 +16,7 @@
     "format:check": "prettier --check \"**/*.{js,mjs,ts,css}\"",
     "lint": "eslint",
     "test": "npx playwright test",
+    "validate-posts": "node scripts/validate-posts.js",
     "generate-rss": "node scripts/generate-rss.js",
     "test:unit": "node --test \"unit/*.test.js\""
   },

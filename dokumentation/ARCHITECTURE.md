@@ -27,7 +27,7 @@ lib/            Artikeldaten, Kategorien, Pagination, Slugs, Markdown-Export, Bi
 posts/          Markdown-Artikel
 public/         Artikelbilder, weitere Assets, RSS-Feed
 styles/         Globale CSS-Dateien
-scripts/        RSS-Generierung
+scripts/        Artikelprüfung und RSS-Generierung
 unit/           Unit-Tests für die Artikellogik
 tests/          End-to-End-Tests
 ```
@@ -79,7 +79,7 @@ flowchart TD
 
 `npm run build` führt drei Schritte aus, die in [package.json](../package.json) definiert sind.
 
-1. `prebuild` erzeugt mit [generate-rss.js](../scripts/generate-rss.js) den Feed in `public/feed.xml`.
+1. `prebuild` [prüft alle Artikel](../lib/validate-posts.js). Wenn die Prüfung erfolgreich ist, erzeugt [generate-rss.js](../scripts/generate-rss.js) den Feed in `public/feed.xml`.
 2. `build` erzeugt mit `next build` die statischen Seiten und kopiert die Dateien aus `public/` nach `out/`.
 3. `postbuild` schreibt mit `next-sitemap` die Sitemaps und `robots.txt` direkt nach `out/`.
 
