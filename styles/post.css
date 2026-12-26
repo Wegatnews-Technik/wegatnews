@@ -20,19 +20,6 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-/* Verhindert Sticky-/Fixed-Regeln aus anderen Styles oder Inline-Styles. */
-.post .post-hero,
-.post .post-heading,
-.post .post-media {
-  position: static !important;
-  inset: auto !important;
-}
-
-.post-hero--text-only {
-  grid-template-columns: minmax(0, 1fr);
-  width: min(100%, var(--post-reading-max));
-}
-
 .post-media,
 .post-heading {
   min-width: 0;
@@ -51,8 +38,6 @@
 .post-media {
   overflow: hidden;
   border-radius: var(--radius-image);
-  background: transparent;
-  box-shadow: none;
 }
 
 .post-image {
@@ -67,9 +52,7 @@
 /* Artikeltitel */
 
 .post-title {
-  max-width: none;
   margin: 0;
-  overflow: visible;
   color: var(--color-text);
   font-size: clamp(2.25rem, 4.2vw, 3.5rem);
   font-weight: 750;
@@ -78,12 +61,6 @@
   overflow-wrap: break-word;
   hyphens: auto;
   text-wrap: balance;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
-}
-
-.post-hero--text-only .post-title {
-  max-width: none;
 }
 
 /* Teilen-Button und Tags */
@@ -319,7 +296,6 @@
 
   .post-hero {
     display: grid;
-    gap: var(--space-6);
     padding-bottom: var(--space-8);
   }
 

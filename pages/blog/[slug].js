@@ -29,7 +29,7 @@ export default function Post({ post }) {
       <PostHead post={post} />
 
       <article className="post">
-        <header className={`post-hero${post.image ? "" : " post-hero--text-only"}`}>
+        <header className="post-hero">
           {post.image ? (
             <div className="post-media">
               <Image

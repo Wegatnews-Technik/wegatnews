@@ -18,7 +18,6 @@
   --color-buchrezension: #7040c7;
 
   --content-max: 80rem;
-  --reading-max: 120ch;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -40,24 +39,10 @@
   --transition-fast: 150ms ease;
   --transition-normal: 220ms ease;
 
-  /* Rückwärtskompatibilität für die übrigen Stylesheets. */
-  --ff: var(--font-sans);
-  --color1: var(--color-surface);
-  --color2: var(--color-text);
-  --color3: var(--color-text-muted);
-  --coloraccent: var(--color-brand);
-  --coloraccent-hover: var(--color-brand-hover);
-  --coloraccent2: #01adad;
   --h1: 700 clamp(1.85rem, 4vw, 2.5rem) / 1.15 var(--font-sans);
   --h2: 700 clamp(1.5rem, 3vw, 1.9rem) / 1.25 var(--font-sans);
   --p-big: 400 clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem) / 1.7 var(--font-sans);
   --p: 400 1rem / 1.65 var(--font-sans);
-  --section-margin: clamp(1rem, 2vw, 2.5rem);
-  --button-border-radius: var(--radius-control);
-  --background-color: var(--color-page);
-  --input-border-color: var(--color-border);
-  --input-padding: clamp(0.375rem, 1vw, 0.625rem);
-  --input-border-radius: var(--radius-control);
 }
 
 *,
@@ -157,8 +142,6 @@ section > .image-or-text {
 
 .button1 {
   display: inline-flex;
-  align-items: left;
-  margin-left: 0px;
   justify-content: center;
   padding: 0.625rem 1rem;
   border: 0;
@@ -177,20 +160,6 @@ section > .image-or-text {
   color: var(--color-surface);
   background: var(--color-brand-hover);
   transform: translateY(-1px);
-}
-
-#willkommen {
-  width: 100%;
-}
-
-.artikel-lesen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: clamp(0.5rem, 2vw, 2.5rem);
-  margin: clamp(0.75rem, 1vw, 1.5rem);
-  margin-bottom: clamp(0rem, 8vw, 2.5rem);
-  text-align: left;
 }
 
 .image-or-text {
@@ -337,17 +306,6 @@ section > .image-or-text {
 
 .share-button svg {
   font-size: 1.125rem;
-}
-
-.karte {
-  padding: clamp(1rem, 2vw, 1.75rem);
-  color: var(--color-surface);
-  background: var(--color-brand);
-}
-
-#map-container {
-  height: clamp(18.75rem, 35vw, 31.25rem);
-  color: var(--color-surface);
 }
 
 .archiv {

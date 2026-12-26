@@ -90,9 +90,6 @@
   background: var(--color-brand-hover);
 }
 
-/* Unterstützt sowohl die aktuellen div-Balken als auch eine spätere
-   Umstellung auf span-Elemente in einem echten Button. */
-.menu-toggle > div,
 .menu-toggle > span {
   display: block;
   width: 1.55rem;
@@ -132,10 +129,6 @@
 }
 
 @media (max-width: 960px) {
-  .site-nav {
-    min-height: 4.5rem;
-  }
-
   .logo {
     width: min(20rem, calc(100vw - 5.5rem));
   }
