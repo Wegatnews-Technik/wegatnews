@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiAlertCircle,
   FiCheckCircle,
@@ -41,167 +41,111 @@ export default function ImageConverterPage({ defaultPostNumber }) {
       TARGET_HEIGHT,
     ]);
 
-  const accept = useMemo(
-    () => "image/*",
-    [],
-  );
+  const [source, setSource] = useState(null);
+  const [posterMode, setPosterMode] = useState(false);
 
-  const fileNameValid = /^\d+$/.test(
-    fileName.trim(),
-  );
+  const fileNameValid = /^\d+$/.test(fileName.trim());
 
-  const canDownload = Boolean(
-    result?.url && fileNameValid,
-  );
+  const canDownload = Boolean(result?.url && fileNameValid);
 
-  const sanitizeFileName = (name) => {
-    return name
-      .trim()
-      .replace(/\.webp$/i, "")
-      .replace(
-        /[<>:"/\\|?*\x00-\x1F]/g,
-        "",
-      )
-      .replace(/\s+/g, "-");
-  };
-
-  const cleanupOldPreview = () => {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-  };
-
-  const cleanupOldResult = () => {
-    if (result?.url) {
-      URL.revokeObjectURL(result.url);
-    }
-  };
-
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
+  const selectMode = (isPoster) => {
+    if (posterMode === isPoster) return;
+    setPosterMode(isPoster);
+    setResult(null);
     setError(null);
+  };
 
-    cleanupOldResult();
-    cleanupOldPreview();
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-    const preview =
-      URL.createObjectURL(file);
-
-    setPreviewUrl(preview);
-
-    try {
-      const imageBitmap =
-        await createImageBitmap(file);
-
-      const canvas =
-        document.createElement("canvas");
-
-      canvas.width = TARGET_WIDTH;
-      canvas.height = TARGET_HEIGHT;
-
-      const ctx =
-        canvas.getContext("2d");
-
-      if (!ctx) {
-        throw new Error(
-          "Canvas konnte nicht erstellt werden.",
-        );
-      }
-
-      ctx.fillStyle = "#ffffff";
-
-      ctx.fillRect(
-        0,
-        0,
-        TARGET_WIDTH,
-        TARGET_HEIGHT,
-      );
-
-      setOriginalSize([
-        imageBitmap.width,
-        imageBitmap.height,
-      ]);
-
-      const scale = Math.max(
-        TARGET_WIDTH / imageBitmap.width,
-        TARGET_HEIGHT / imageBitmap.height,
-      );
-
-      const drawWidth =
-        imageBitmap.width * scale;
-
-      const drawHeight =
-        imageBitmap.height * scale;
-
-      const offsetX =
-        (TARGET_WIDTH - drawWidth) / 2;
-
-      const offsetY =
-        (TARGET_HEIGHT - drawHeight) / 2;
-
-      ctx.drawImage(
-        imageBitmap,
-        offsetX,
-        offsetY,
-        drawWidth,
-        drawHeight,
-      );
-
-      const blob = await new Promise(
-        (resolve) => {
-          canvas.toBlob(
-            resolve,
-            "image/webp",
-            0.9,
-          );
-        },
-      );
-
-      if (!blob) {
-        throw new Error(
-          "WebP-Konvertierung fehlgeschlagen.",
-        );
-      }
-
-      const url =
-        URL.createObjectURL(blob);
-
-      setResult({
-        url,
-        sizeKB: Math.round(
-          blob.size / 1024,
-        ),
-      });
-
-      if (imageBitmap.close) {
-        imageBitmap.close();
-      }
-    } catch {
-      setResult(null);
-
-      setError(
-        "Fehler beim Konvertieren.",
-      );
-    }
-
+    setSource(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setResult(null);
+    setError(null);
     event.target.value = "";
   };
 
-  const downloadName = `${sanitizeFileName(
-    fileName,
-  )}.webp`;
+  useEffect(() => {
+    if (previewUrl) return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false;
+    let resultUrl;
+
+    async function convert() {
+      const canvas = document.createElement("canvas");
+      const bitmap = await createImageBitmap(source);
+      try {
+        if (cancelled) return;
+        setOriginalSize([bitmap.width, bitmap.height]);
+
+        canvas.width = posterMode ? bitmap.width : TARGET_WIDTH;
+        canvas.height = posterMode ? bitmap.height : TARGET_HEIGHT;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas konnte nicht erstellt werden.");
+
+        if (posterMode) {
+          ctx.drawImage(bitmap, 0, 0);
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.max(
+            canvas.width / bitmap.width,
+            canvas.height / bitmap.height,
+          );
+          const width = bitmap.width * scale;
+          const height = bitmap.height * scale;
+          ctx.drawImage(
+            bitmap,
+            (canvas.width - width) / 2,
+            (canvas.height - height) / 2,
+            width,
+            height,
+          );
+        }
+      } finally {
+        bitmap.close();
+      }
+
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/webp", 0.9);
+      });
+
+      if (cancelled) return;
+      if (!blob) throw new Error("WebP-Konvertierung fehlgeschlagen.");
+      if (blob.type !== "image/webp") {
+        setError("Dieser Browser unterstützt den WebP-Export nicht.");
+        return;
+      }
+
+      resultUrl = URL.createObjectURL(blob);
+      setResult({
+        url: resultUrl,
+        width: canvas.width,
+        height: canvas.height,
+        sizeKB: Math.round(blob.size / 1024),
+      });
+    }
+
+    convert().catch(() => {
+      if (!cancelled) setError("Fehler beim Konvertieren.");
+    });
+
+    return () => {
+      cancelled = true;
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+    };
+  }, [source, posterMode]);
+
+  const downloadName = `${fileName.trim()}.webp`;
 
   return (
     <>
       <Head>
-        <title>
-          Bildconverter | WE G(A)T NEWS
-        </title>
+        <title>Bildconverter | WE G(A)T NEWS</title>
 
         <meta
           name="description"
@@ -211,10 +155,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
 
       <section className="converter-page">
         <header className="converter-page-header">
-          <div
-            className="converter-page-icon"
-            aria-hidden="true"
-          >
+          <div className="converter-page-icon" aria-hidden="true">
             <FiImage />
           </div>
 
@@ -222,9 +163,9 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <h1>Bildconverter</h1>
 
             <p>
-              Bilder automatisch auf{" "}
-              {TARGET_WIDTH} × {TARGET_HEIGHT} px
-              zuschneiden und als WebP speichern.
+              {posterMode
+                ? "Poster in Originalgröße ohne Zuschnitt als WebP speichern."
+                : `Artikelbild auf ${TARGET_WIDTH} × ${TARGET_HEIGHT} px zuschneiden und als WebP speichern.`}
             </p>
           </div>
         </header>
@@ -234,17 +175,13 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <FiInfo aria-hidden="true" />
 
             <p>
-              Bild auswählen, Artikelnummer
-              eingeben und herunterladen. Die
-              Bildquelle für den Editor nicht
-              vergessen.
+              Bild auswählen, Artikelnummer prüfen und herunterladen. Die
+              Bildquelle für den Editor nicht vergessen.
             </p>
           </div>
 
           <div className="converter-source-links">
-            <span>
-              Websites zur Bildsuche:
-            </span>
+            <span>Websites zur Bildsuche:</span>
 
             <a
               href="https://unsplash.com/de"
@@ -263,9 +200,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               rel="noopener noreferrer"
             >
               Pexels
-              <FiExternalLink
-                aria-hidden="true"
-              />
+              <FiExternalLink aria-hidden="true" />
             </a>
 
             <a
@@ -274,17 +209,29 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               rel="noopener noreferrer"
             >
               Pixabay
-              <FiExternalLink
-                aria-hidden="true"
-              />
+              <FiExternalLink aria-hidden="true" />
             </a>
           </div>
 
-          <div className="converter-field">
-            <label
-              htmlFor="converter-file-name"
-              className="converter-label"
+          <div className="converter-modes" role="group" aria-label="Bildtyp">
+            <button
+              type="button"
+              aria-pressed={!posterMode}
+              onClick={() => selectMode(false)}
             >
+              Artikelbild
+            </button>
+            <button
+              type="button"
+              aria-pressed={posterMode}
+              onClick={() => selectMode(true)}
+            >
+              Poster
+            </button>
+          </div>
+
+          <div className="converter-field">
+            <label htmlFor="converter-file-name" className="converter-label">
               Artikelnummer
             </label>
 
@@ -294,62 +241,39 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               inputMode="numeric"
               pattern="[0-9]*"
               value={fileName}
-              onChange={(event) =>
-                setFileName(
-                  event.target.value,
-                )
-              }
+              onChange={(event) => setFileName(event.target.value)}
               placeholder="z. B. 44"
               className={`converter-input ${
-                fileName.trim() &&
-                !fileNameValid
-                  ? "converter-input-error"
-                  : ""
+                fileName.trim() && !fileNameValid ? "converter-input-error" : ""
               }`.trim()}
             />
           </div>
 
-          {fileName.trim() &&
-          !fileNameValid ? (
+          {fileName.trim() && !fileNameValid ? (
             <div className="converter-message converter-message-error">
-              <FiAlertCircle
-                aria-hidden="true"
-              />
+              <FiAlertCircle aria-hidden="true" />
 
-              <span>
-                Die Artikelnummer darf nur Zahlen
-                enthalten.
-              </span>
+              <span>Die Artikelnummer darf nur Zahlen enthalten.</span>
             </div>
           ) : null}
 
           <div className="converter-actions">
             <label className="converter-upload-button">
-              <FiUploadCloud
-                aria-hidden="true"
-              />
+              <FiUploadCloud aria-hidden="true" />
 
               <span>Bild auswählen</span>
 
               <input
                 type="file"
-                accept={accept}
+                accept="image/*"
                 onChange={handleFileChange}
                 className="converter-hidden-input"
               />
             </label>
 
             <a
-              href={
-                canDownload
-                  ? result.url
-                  : "#"
-              }
-              download={
-                canDownload
-                  ? downloadName
-                  : undefined
-              }
+              href={canDownload ? result.url : "#"}
+              download={canDownload ? downloadName : undefined}
               onClick={(event) => {
                 if (!canDownload) {
                   event.preventDefault();
@@ -357,24 +281,17 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               }}
               aria-disabled={!canDownload}
               className={`converter-download-button ${
-                canDownload
-                  ? ""
-                  : "is-disabled"
+                canDownload ? "" : "is-disabled"
               }`.trim()}
             >
-              <FiDownload
-                aria-hidden="true"
-              />
-
+              <FiDownload aria-hidden="true" />
               Herunterladen
             </a>
           </div>
 
           {error ? (
             <div className="converter-message converter-message-error">
-              <FiAlertCircle
-                aria-hidden="true"
-              />
+              <FiAlertCircle aria-hidden="true" />
 
               <span>{error}</span>
             </div>
@@ -385,9 +302,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               {previewUrl ? (
                 <article className="converter-preview-card">
                   <div className="converter-preview-heading">
-                    <FiImage
-                      aria-hidden="true"
-                    />
+                    <FiImage aria-hidden="true" />
 
                     <h2>Original</h2>
                   </div>
@@ -401,8 +316,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                   />
 
                   <p className="converter-image-meta">
-                    {originalSize[0]} ×{" "}
-                    {originalSize[1]} px
+                    {originalSize[0]} × {originalSize[1]} px
                   </p>
                 </article>
               ) : null}
@@ -410,9 +324,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               {result ? (
                 <article className="converter-preview-card">
                   <div className="converter-preview-heading converter-preview-success">
-                    <FiCheckCircle
-                      aria-hidden="true"
-                    />
+                    <FiCheckCircle aria-hidden="true" />
 
                     <h2>Konvertiert</h2>
                   </div>
@@ -421,14 +333,12 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                     src={result.url}
                     className="converter-image"
                     alt="Konvertiertes Bild"
-                    width={TARGET_WIDTH}
-                    height={TARGET_HEIGHT}
+                    width={result.width}
+                    height={result.height}
                   />
 
                   <p className="converter-image-meta">
-                    {TARGET_WIDTH} ×{" "}
-                    {TARGET_HEIGHT} px ·{" "}
-                    {result.sizeKB} KB
+                    {result.width} × {result.height} px · {result.sizeKB} KB
                   </p>
                 </article>
               ) : null}
@@ -437,9 +347,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <div className="converter-empty-state">
               <FiImage aria-hidden="true" />
 
-              <p>
-                Noch kein Bild ausgewählt.
-              </p>
+              <p>Noch kein Bild ausgewählt.</p>
             </div>
           )}
         </div>

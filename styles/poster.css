@@ -1,0 +1,99 @@
+.blog-entry--poster {
+  align-self: start;
+}
+
+.poster-figure {
+  margin: 0;
+}
+
+.poster-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  border-radius: var(--radius-image);
+}
+
+.blog-entry--poster .poster-trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: var(--radius-image);
+}
+
+.poster-caption {
+  margin-top: var(--space-3);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.poster-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.poster-footer .meta {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.poster-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 3rem 1rem 1rem;
+  border: none;
+  background: transparent;
+}
+
+.poster-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.poster-dialog::backdrop {
+  background: rgb(0 0 0 / 90%);
+}
+
+.blog-entry--poster .poster-fullscreen-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 4rem);
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.poster-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 15%);
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+body:has(.poster-dialog[open]) {
+  overflow: hidden;
+}
