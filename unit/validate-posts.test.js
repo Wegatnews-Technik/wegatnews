@@ -78,3 +78,13 @@ test("reports invalid YAML, dates, fields and tags together, but allows custom t
   assert.doesNotMatch(errors, /3\.md:/);
   assert.match(result.warnings[0], /3\.md: .*Theater/);
 });
+
+test("only posters may omit the body and caption", (t) => {
+  const { root, writePost } = fixture(t);
+  writePost(1, { type: "poster", preview: "" }, "");
+  assert.deepEqual(validatePosts(root).errors, []);
+  writePost(2, { type: "article", preview: "" }, "");
+  const errors = validatePosts(root).errors.join("\n");
+  assert.match(errors, /2\.md: preview/);
+  assert.match(errors, /2\.md: Artikeltext/);
+});

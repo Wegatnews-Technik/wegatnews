@@ -49,8 +49,12 @@
   object-fit: cover;
 }
 
-/* Artikeltitel */
+.post-media .poster {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
 
+/* Artikeltitel */
 .post-title {
   margin: 0;
   color: var(--color-text);

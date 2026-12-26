@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiAlertCircle,
   FiCheckCircle,
@@ -27,109 +27,103 @@ export default function ImageConverterPage({ defaultPostNumber }) {
 
   const [originalSize, setOriginalSize] = useState([ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT]);
 
+  const [source, setSource] = useState(null);
+  const [posterMode, setPosterMode] = useState(false);
+
   const fileNameValid = /^\d+$/.test(fileName.trim());
 
   const canDownload = Boolean(result?.url && fileNameValid);
 
-  const sanitizeFileName = (name) => {
-    return name
-      .trim()
-      .replace(/\.webp$/i, "")
-      .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
-      .replace(/\s+/g, "-");
-  };
-
-  const cleanupOldPreview = () => {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-  };
-
-  const cleanupOldResult = () => {
-    if (result?.url) {
-      URL.revokeObjectURL(result.url);
-    }
-  };
-
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
+  const selectMode = (isPoster) => {
+    if (posterMode === isPoster) return;
+    setPosterMode(isPoster);
+    setResult(null);
     setError(null);
+  };
 
-    cleanupOldResult();
-    cleanupOldPreview();
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-    const preview = URL.createObjectURL(file);
+    setSource(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setResult(null);
+    setError(null);
+    event.target.value = "";
+  };
 
-    setPreviewUrl(preview);
+  useEffect(() => {
+    if (previewUrl) return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
-    try {
-      const imageBitmap = await createImageBitmap(file);
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false;
+    let resultUrl;
 
+    async function convert() {
       const canvas = document.createElement("canvas");
+      const bitmap = await createImageBitmap(source);
+      try {
+        if (cancelled) return;
+        setOriginalSize([bitmap.width, bitmap.height]);
 
-      canvas.width = ARTICLE_IMAGE_WIDTH;
-      canvas.height = ARTICLE_IMAGE_HEIGHT;
+        canvas.width = posterMode ? bitmap.width : ARTICLE_IMAGE_WIDTH;
+        canvas.height = posterMode ? bitmap.height : ARTICLE_IMAGE_HEIGHT;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas konnte nicht erstellt werden.");
 
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) {
-        throw new Error("Canvas konnte nicht erstellt werden.");
+        if (posterMode) {
+          ctx.drawImage(bitmap, 0, 0);
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height);
+          const width = bitmap.width * scale;
+          const height = bitmap.height * scale;
+          ctx.drawImage(
+            bitmap,
+            (canvas.width - width) / 2,
+            (canvas.height - height) / 2,
+            width,
+            height,
+          );
+        }
+      } finally {
+        bitmap.close();
       }
-
-      ctx.fillStyle = "#ffffff";
-
-      ctx.fillRect(0, 0, ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT);
-
-      setOriginalSize([imageBitmap.width, imageBitmap.height]);
-
-      const scale = Math.max(
-        ARTICLE_IMAGE_WIDTH / imageBitmap.width,
-        ARTICLE_IMAGE_HEIGHT / imageBitmap.height,
-      );
-
-      const drawWidth = imageBitmap.width * scale;
-
-      const drawHeight = imageBitmap.height * scale;
-
-      const offsetX = (ARTICLE_IMAGE_WIDTH - drawWidth) / 2;
-
-      const offsetY = (ARTICLE_IMAGE_HEIGHT - drawHeight) / 2;
-
-      ctx.drawImage(imageBitmap, offsetX, offsetY, drawWidth, drawHeight);
 
       const blob = await new Promise((resolve) => {
         canvas.toBlob(resolve, "image/webp", 0.9);
       });
 
-      if (!blob) {
-        throw new Error("WebP-Konvertierung fehlgeschlagen.");
+      if (cancelled) return;
+      if (!blob) throw new Error("WebP-Konvertierung fehlgeschlagen.");
+      if (blob.type !== "image/webp") {
+        setError("Dieser Browser unterstützt den WebP-Export nicht.");
+        return;
       }
 
-      const url = URL.createObjectURL(blob);
-
+      resultUrl = URL.createObjectURL(blob);
       setResult({
-        url,
+        url: resultUrl,
+        width: canvas.width,
+        height: canvas.height,
         sizeKB: Math.round(blob.size / 1024),
       });
-
-      if (imageBitmap.close) {
-        imageBitmap.close();
-      }
-    } catch {
-      setResult(null);
-
-      setError("Fehler beim Konvertieren.");
     }
 
-    event.target.value = "";
-  };
+    convert().catch(() => {
+      if (!cancelled) setError("Fehler beim Konvertieren.");
+    });
 
-  const downloadName = `${sanitizeFileName(fileName)}.webp`;
+    return () => {
+      cancelled = true;
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+    };
+  }, [source, posterMode]);
+
+  const downloadName = `${fileName.trim()}.webp`;
 
   return (
     <>
@@ -149,8 +143,9 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <h1>Bildconverter</h1>
 
             <p>
-              Bilder automatisch auf {ARTICLE_IMAGE_WIDTH} × {ARTICLE_IMAGE_HEIGHT} px zuschneiden
-              und als WebP speichern.
+              {posterMode
+                ? "Poster in Originalgröße ohne Zuschnitt als WebP speichern."
+                : `Artikelbild auf ${ARTICLE_IMAGE_WIDTH} × ${ARTICLE_IMAGE_HEIGHT} px zuschneiden und als WebP speichern.`}
             </p>
           </div>
         </header>
@@ -160,8 +155,8 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <FiInfo aria-hidden="true" />
 
             <p>
-              Bild auswählen, Artikelnummer eingeben und herunterladen. Die Bildquelle für den
-              Editor nicht vergessen.
+              Bild auswählen, Artikelnummer prüfen und herunterladen. Die Bildquelle für den Editor
+              nicht vergessen.
             </p>
           </div>
 
@@ -182,6 +177,15 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               Pixabay
               <FiExternalLink aria-hidden="true" />
             </a>
+          </div>
+
+          <div className="converter-modes" role="group" aria-label="Bildtyp">
+            <button type="button" aria-pressed={!posterMode} onClick={() => selectMode(false)}>
+              Artikelbild
+            </button>
+            <button type="button" aria-pressed={posterMode} onClick={() => selectMode(true)}>
+              Poster
+            </button>
           </div>
 
           <div className="converter-field">
@@ -234,7 +238,9 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                 }
               }}
               aria-disabled={!canDownload}
-              className={`tool-button converter-download-button ${canDownload ? "" : "is-disabled"}`.trim()}
+              className={`tool-button converter-download-button ${
+                canDownload ? "" : "is-disabled"
+              }`.trim()}
             >
               <FiDownload aria-hidden="true" />
               Herunterladen
@@ -285,12 +291,12 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                     src={result.url}
                     className="converter-image"
                     alt="Konvertiertes Bild"
-                    width={ARTICLE_IMAGE_WIDTH}
-                    height={ARTICLE_IMAGE_HEIGHT}
+                    width={result.width}
+                    height={result.height}
                   />
 
                   <p className="converter-image-meta">
-                    {ARTICLE_IMAGE_WIDTH} × {ARTICLE_IMAGE_HEIGHT} px · {result.sizeKB} KB
+                    {result.width} × {result.height} px · {result.sizeKB} KB
                   </p>
                 </article>
               ) : null}

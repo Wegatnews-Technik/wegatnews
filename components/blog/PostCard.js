@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import ShareButton from "../layout/ShareButton";
+import ShareButton from "./ShareButton";
 import PostTags from "./PostTags";
 import { ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT } from "../../lib/images";
 
@@ -33,7 +33,7 @@ export default function PostCard({ post }) {
           Artikel lesen
         </Link>
 
-        <ShareButton title={post.title} text={post.preview} href={href} />
+        <ShareButton post={post} />
       </div>
     </div>
   );
