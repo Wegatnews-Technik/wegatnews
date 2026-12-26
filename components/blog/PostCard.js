@@ -58,7 +58,7 @@ export default function PostCard({ post }) {
         <button
           type="button"
           onClick={handleShare}
-          className="blog-entry-share"
+          className="share-button"
           aria-label={`Artikel ${post.title} teilen`}
           title="Artikel teilen"
         >

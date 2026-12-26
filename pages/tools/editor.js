@@ -229,9 +229,9 @@ export default function EditorPage({ defaultPostNumber }) {
         <meta name="description" content="Blog Post Editor für WE G(A)T NEWS" />
       </Head>
 
-      <section className="editor-page">
-        <header className="editor-page-header">
-          <div className="editor-page-icon" aria-hidden="true">
+      <section className="tool-page editor-page">
+        <header className="tool-header">
+          <div className="tool-icon" aria-hidden="true">
             <FiEdit3 />
           </div>
 
@@ -245,10 +245,10 @@ export default function EditorPage({ defaultPostNumber }) {
           </div>
         </header>
 
-        <div className="editor-card">
+        <div className="tool-card editor-card">
           <div className="editor-field">
             <div className="editor-label-row">
-              <label htmlFor="editor-title" className="editor-label">
+              <label htmlFor="editor-title" className="tool-label">
                 Titel
               </label>
 
@@ -269,13 +269,13 @@ export default function EditorPage({ defaultPostNumber }) {
                   }),
                 )
               }
-              className={`editor-input ${titleTooLong ? "editor-input-error" : ""}`.trim()}
+              className={`tool-input ${titleTooLong ? "tool-input-error" : ""}`.trim()}
             />
           </div>
 
           <div className="editor-field-grid">
             <div className="editor-field">
-              <label htmlFor="editor-article-number" className="editor-label">
+              <label htmlFor="editor-article-number" className="tool-label">
                 Artikelnummer
               </label>
 
@@ -294,14 +294,14 @@ export default function EditorPage({ defaultPostNumber }) {
                     }),
                   )
                 }
-                className={`editor-input ${
-                  articleNumber.trim() && !articleNumberValid ? "editor-input-error" : ""
+                className={`tool-input ${
+                  articleNumber.trim() && !articleNumberValid ? "tool-input-error" : ""
                 }`.trim()}
               />
             </div>
 
             <div className="editor-field">
-              <label htmlFor="editor-date" className="editor-label">
+              <label htmlFor="editor-date" className="tool-label">
                 <FiCalendar aria-hidden="true" />
                 Datum
               </label>
@@ -311,7 +311,7 @@ export default function EditorPage({ defaultPostNumber }) {
                 type="date"
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
-                className="editor-input"
+                className="tool-input"
               />
             </div>
           </div>
@@ -326,7 +326,7 @@ export default function EditorPage({ defaultPostNumber }) {
 
           <div className="editor-field-grid">
             <div className="editor-field">
-              <label htmlFor="editor-author" className="editor-label">
+              <label htmlFor="editor-author" className="tool-label">
                 <FiUser aria-hidden="true" />
                 Autor
               </label>
@@ -343,12 +343,12 @@ export default function EditorPage({ defaultPostNumber }) {
                     }),
                   )
                 }
-                className="editor-input"
+                className="tool-input"
               />
             </div>
 
             <div className="editor-field">
-              <label htmlFor="editor-image-source" className="editor-label">
+              <label htmlFor="editor-image-source" className="tool-label">
                 <FiLink aria-hidden="true" />
                 Bildquelle
               </label>
@@ -365,14 +365,14 @@ export default function EditorPage({ defaultPostNumber }) {
                     }),
                   )
                 }
-                className="editor-input"
+                className="tool-input"
               />
             </div>
           </div>
 
           <div className="editor-field">
             <div className="editor-label-row">
-              <label htmlFor="editor-preview" className="editor-label">
+              <label htmlFor="editor-preview" className="tool-label">
                 Vorschautext
               </label>
 
@@ -393,12 +393,12 @@ export default function EditorPage({ defaultPostNumber }) {
                   }),
                 )
               }
-              className={`editor-textarea ${previewTooLong ? "editor-input-error" : ""}`.trim()}
+              className={`tool-input editor-textarea ${previewTooLong ? "tool-input-error" : ""}`.trim()}
             />
           </div>
 
           <div className="editor-field">
-            <div className="editor-label">
+            <div className="tool-label">
               <FiTag aria-hidden="true" />
               Tags
             </div>
@@ -433,7 +433,7 @@ export default function EditorPage({ defaultPostNumber }) {
           {advancedOpen ? (
             <div className="editor-advanced-panel">
               <div className="editor-field">
-                <label htmlFor="editor-custom-tag" className="editor-label">
+                <label htmlFor="editor-custom-tag" className="tool-label">
                   <FiTag aria-hidden="true" />
                   Eigene Tags
                 </label>
@@ -474,7 +474,7 @@ export default function EditorPage({ defaultPostNumber }) {
               </div>
 
               <div className="editor-field">
-                <label htmlFor="editor-slug" className="editor-label">
+                <label htmlFor="editor-slug" className="tool-label">
                   <FiLink aria-hidden="true" />
                   Slug
                 </label>
@@ -483,7 +483,7 @@ export default function EditorPage({ defaultPostNumber }) {
                   id="editor-slug"
                   value={slug}
                   readOnly
-                  className="editor-input editor-read-only"
+                  className="tool-input editor-read-only"
                 />
               </div>
             </div>
@@ -520,7 +520,7 @@ export default function EditorPage({ defaultPostNumber }) {
             type="button"
             onClick={downloadMarkdown}
             disabled={!isValidPost}
-            className="editor-download-button"
+            className="tool-button editor-download-button"
           >
             <FiDownload aria-hidden="true" />
             Markdown herunterladen

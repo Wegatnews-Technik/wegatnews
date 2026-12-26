@@ -101,37 +101,6 @@
   margin: 0;
 }
 
-.post-share-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 2.375rem;
-  height: 2.375rem;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-brand);
-  background: var(--color-surface);
-  cursor: pointer;
-  transition:
-    transform var(--transition-fast),
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.post-share-button:hover {
-  color: var(--color-surface);
-  background: var(--color-brand);
-  border-color: var(--color-brand);
-  transform: translateY(-1px);
-}
-
-.post-share-button svg {
-  font-size: 1.125rem;
-}
-
 /* Zentrierte Lesespalte */
 
 .post-reading-column {

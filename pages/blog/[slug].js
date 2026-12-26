@@ -49,7 +49,7 @@ export default function Post({ post }) {
               <button
                 type="button"
                 onClick={handleShare}
-                className="post-share-button"
+                className="share-button"
                 aria-label={`Artikel ${post.title} teilen`}
                 title="Artikel teilen"
               >

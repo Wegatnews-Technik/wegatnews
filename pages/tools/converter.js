@@ -146,9 +146,9 @@ export default function ImageConverterPage({ defaultPostNumber }) {
         <meta name="description" content="Bilder für WE G(A)T NEWS ins richtige Format bringen" />
       </Head>
 
-      <section className="converter-page">
-        <header className="converter-page-header">
-          <div className="converter-page-icon" aria-hidden="true">
+      <section className="tool-page converter-page">
+        <header className="tool-header">
+          <div className="tool-icon" aria-hidden="true">
             <FiImage />
           </div>
 
@@ -162,7 +162,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
           </div>
         </header>
 
-        <div className="converter-card">
+        <div className="tool-card">
           <div className="converter-notice">
             <FiInfo aria-hidden="true" />
 
@@ -192,7 +192,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
           </div>
 
           <div className="converter-field">
-            <label htmlFor="converter-file-name" className="converter-label">
+            <label htmlFor="converter-file-name" className="tool-label">
               Artikelnummer
             </label>
 
@@ -204,8 +204,8 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               value={fileName}
               onChange={(event) => setFileName(event.target.value)}
               placeholder="z. B. 44"
-              className={`converter-input ${
-                fileName.trim() && !fileNameValid ? "converter-input-error" : ""
+              className={`tool-input ${
+                fileName.trim() && !fileNameValid ? "tool-input-error" : ""
               }`.trim()}
             />
           </div>
@@ -219,7 +219,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
           ) : null}
 
           <div className="converter-actions">
-            <label className="converter-upload-button">
+            <label className="tool-button converter-upload-button">
               <FiUploadCloud aria-hidden="true" />
 
               <span>Bild auswählen</span>
@@ -241,7 +241,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                 }
               }}
               aria-disabled={!canDownload}
-              className={`converter-download-button ${canDownload ? "" : "is-disabled"}`.trim()}
+              className={`tool-button converter-download-button ${canDownload ? "" : "is-disabled"}`.trim()}
             >
               <FiDownload aria-hidden="true" />
               Herunterladen

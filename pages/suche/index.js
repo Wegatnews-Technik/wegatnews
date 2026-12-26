@@ -114,14 +114,14 @@ export default function SearchPage({ posts }) {
       <form className="search-page-form" onSubmit={search} role="search">
         <input
           id="search-page-bar"
-          className="search-page-input"
+          className="search-bar search-page-input"
           type="search"
           placeholder="Artikel suchen …"
           aria-label="Artikel suchen"
         />
 
         <button
-          className="search-page-button"
+          className="search-button search-page-button"
           type="submit"
           aria-label="Suche starten"
           title="Suchen"

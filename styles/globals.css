@@ -308,7 +308,7 @@ section > .image-or-text {
   min-height: 2.375rem;
 }
 
-.blog-entry-share {
+.share-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -328,14 +328,14 @@ section > .image-or-text {
     border-color var(--transition-fast);
 }
 
-.blog-entry-share:hover {
+.share-button:hover {
   color: var(--color-surface);
   background: var(--color-brand);
   border-color: var(--color-brand);
   transform: translateY(-1px);
 }
 
-.blog-entry-share svg {
+.share-button svg {
   font-size: 1.125rem;
 }
 

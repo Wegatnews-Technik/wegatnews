@@ -1,6 +1,4 @@
-/* ========================================
-   HEADER / NAV SEARCH
-   ======================================== */
+/* HEADER / NAV SEARCH */
 
 .search {
   position: relative;
@@ -10,36 +8,32 @@
   margin: 0;
 }
 
-/* Input */
-
 .search-bar {
   width: 100%;
-  height: 2.25rem;
-  padding: 0 2.4rem 0 var(--space-3);
-  border: 1px solid rgb(255 255 255 / 45%);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   color: var(--color-text);
   background: var(--color-surface);
-  font: inherit;
   outline: none;
   transition:
     border-color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    background-color var(--transition-fast);
+    box-shadow var(--transition-fast);
+}
+
+.search .search-bar {
+  height: 2.25rem;
+  padding: 0 2.4rem 0 var(--space-3);
+  border-color: rgb(255 255 255 / 45%);
 }
 
 .search-bar::placeholder {
   color: var(--color-text-muted);
 }
 
-/* Focus */
-
-.search-bar:focus {
+.search .search-bar:focus {
   border-color: var(--color-surface);
   box-shadow: 0 0 0 3px rgb(255 255 255 / 18%);
 }
-
-/* Search icon button */
 
 .search-button {
   position: absolute;
@@ -63,37 +57,27 @@
     transform var(--transition-fast);
 }
 
-/* React icon */
-
-.search-button svg {
+.search .search-button svg {
   width: 1rem;
   height: 1rem;
   stroke-width: 2.2;
 }
-
-/* Hover */
 
 .search-button:hover {
   color: var(--color-brand);
   background: rgb(0 102 150 / 10%);
 }
 
-/* Click */
-
 .search-button:active {
   transform: translateY(-50%) scale(0.9);
 }
-
-/* Make focus visible for keyboard users */
 
 .search-button:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 1px;
 }
 
-/* ========================================
-   MOBILE SIDEBAR SEARCH
-   ======================================== */
+/* MOBILE SIDEBAR SEARCH */
 
 .sidebar-search-item {
   width: 100%;
@@ -105,19 +89,17 @@
 }
 
 .sidebar .search-bar {
-  width: 100%;
   min-width: 0;
   border-color: var(--color-border);
 }
 
-.sidebar .search-bar:focus {
+.sidebar .search-bar:focus,
+.search-page-input:focus {
   border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgb(0 102 150 / 12%);
 }
 
-/* ========================================
-   SEARCH PAGE
-   ======================================== */
+/* SEARCH PAGE */
 
 .search-page {
   width: min(calc(100% - 2rem), 54rem);
@@ -141,50 +123,16 @@
 }
 
 .search-page-input {
-  width: 100%;
   min-width: 0;
   min-height: 3.25rem;
   padding: 0 3rem 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  color: var(--color-text);
-  background: var(--color-surface);
-  font: inherit;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.search-page-input::placeholder {
-  color: var(--color-text-muted);
-}
-
-.search-page-input:focus {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgb(0 102 150 / 12%);
-  outline: none;
 }
 
 .search-page-button {
-  position: absolute;
-  top: 50%;
   right: 0.55rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-control);
-  color: var(--color-brand);
-  background: transparent;
-  cursor: pointer;
-  transform: translateY(-50%);
-  transition:
-    color var(--transition-fast),
-    background-color var(--transition-fast),
-    transform var(--transition-fast);
 }
 
 .search-page-button svg {
@@ -194,21 +142,13 @@
 
 .search-page-button:hover {
   color: var(--color-brand-hover);
-  background: rgb(0 102 150 / 10%);
 }
 
 .search-page-button:active {
   transform: translateY(-50%) scale(0.92);
 }
 
-.search-page-button:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 1px;
-}
-
-/* ========================================
-   SEARCH RESULT SUMMARY
-   ======================================== */
+/* SEARCH RESULT SUMMARY */
 
 .search-summary {
   margin-bottom: var(--space-4);
@@ -216,9 +156,7 @@
   font-weight: 600;
 }
 
-/* ========================================
-   SEARCH RESULTS
-   ======================================== */
+/* SEARCH RESULTS */
 
 #search-results ul {
   display: grid;
@@ -245,8 +183,6 @@
   transform: translateY(-1px);
 }
 
-/* Result title */
-
 #search-results li a {
   display: block;
   color: var(--color-text);
@@ -260,8 +196,6 @@
   color: var(--color-brand);
 }
 
-/* Metadata */
-
 .search-result-meta {
   display: block;
   margin-top: var(--space-1);
@@ -269,9 +203,7 @@
   font-size: 0.9rem;
 }
 
-/* ========================================
-   EMPTY SEARCH
-   ======================================== */
+/* EMPTY SEARCH */
 
 .search-empty {
   padding: var(--space-6);
