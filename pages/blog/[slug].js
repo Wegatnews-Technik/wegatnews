@@ -3,7 +3,7 @@ import { FiShare2 } from "react-icons/fi";
 import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
 import PostHead from "../../components/seo/PostHead";
 import Image from "next/image";
-import {TARGET_WIDTH, TARGET_HEIGHT} from "../tools/converter"
+import { TARGET_WIDTH, TARGET_HEIGHT } from "../tools/converter";
 
 export default function Post({ post }) {
   async function handleShare() {
@@ -29,12 +29,16 @@ export default function Post({ post }) {
       <PostHead post={post} />
 
       <article className="post">
-        <header
-          className={`post-hero${post.image ? "" : " post-hero--text-only"}`}
-        >
+        <header className={`post-hero${post.image ? "" : " post-hero--text-only"}`}>
           {post.image ? (
             <div className="post-media">
-              <Image src={post.image} alt={post.title} className="post-image" width={TARGET_WIDTH} height={TARGET_HEIGHT}/>
+              <Image
+                src={post.image}
+                alt={post.title}
+                className="post-image"
+                width={TARGET_WIDTH}
+                height={TARGET_HEIGHT}
+              />
             </div>
           ) : null}
 
@@ -56,9 +60,7 @@ export default function Post({ post }) {
                 <Link
                   key={tag}
                   className={`${tag} tag`}
-                  href={`/${
-                    tag === "Umfrage" ? "umfragen" : tag.toLowerCase()
-                  }`}
+                  href={`/${tag === "Umfrage" ? "umfragen" : tag.toLowerCase()}`}
                 >
                   {tag}
                 </Link>

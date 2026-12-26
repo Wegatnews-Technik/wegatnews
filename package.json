@@ -12,6 +12,8 @@
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
+    "format": "prettier --write \"**/*.{js,mjs,ts,css}\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,ts,css}\"",
     "lint": "eslint",
     "test": "npx playwright test",
     "generate-rss": "node scripts/generate-rss.js"
@@ -37,6 +39,7 @@
     "@types/react": "19.2.14",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.2.12"
+    "eslint-config-next": "^16.2.12",
+    "prettier": "3.10.3"
   }
 }

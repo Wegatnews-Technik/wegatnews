@@ -24,9 +24,7 @@ function renderSearchResults(posts, searchString) {
   let resultCount = 0;
 
   for (let i = 0; i < posts.length; i++) {
-    const postContents = "".concat(
-      posts[i].title + posts[i].preview + posts[i].author,
-    );
+    const postContents = "".concat(posts[i].title + posts[i].preview + posts[i].author);
 
     if (postContents.toLowerCase().includes(searchString.toLowerCase())) {
       const finding = posts[i];
@@ -41,10 +39,7 @@ function renderSearchResults(posts, searchString) {
       const meta = document.createElement("span");
       meta.className = "search-result-meta";
 
-      meta.innerText =
-        new Date(finding.date).toLocaleDateString("de-DE") +
-        " · " +
-        finding.author;
+      meta.innerText = new Date(finding.date).toLocaleDateString("de-DE") + " · " + finding.author;
 
       listItem.appendChild(link);
       listItem.appendChild(meta);
@@ -95,8 +90,7 @@ export default function SearchPage({ posts }) {
   useEffect(() => {
     if (!router.isReady) return;
 
-    const searchString =
-      typeof router.query.q === "string" ? router.query.q.trim() : "";
+    const searchString = typeof router.query.q === "string" ? router.query.q.trim() : "";
 
     const input = document.getElementById("search-page-bar");
 

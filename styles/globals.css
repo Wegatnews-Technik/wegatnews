@@ -1,8 +1,7 @@
 :root {
   color-scheme: light;
 
-  --font-sans:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --color-brand: #006696;
   --color-brand-hover: #004869;
@@ -51,8 +50,7 @@
   --coloraccent2: #01adad;
   --h1: 700 clamp(1.85rem, 4vw, 2.5rem) / 1.15 var(--font-sans);
   --h2: 700 clamp(1.5rem, 3vw, 1.9rem) / 1.25 var(--font-sans);
-  --p-big: 400 clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem) / 1.7
-    var(--font-sans);
+  --p-big: 400 clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem) / 1.7 var(--font-sans);
   --p: 400 1rem / 1.65 var(--font-sans);
   --section-margin: clamp(1rem, 2vw, 2.5rem);
   --button-border-radius: var(--radius-control);
@@ -185,7 +183,6 @@ section > .image-or-text {
   width: 100%;
 }
 
-
 .artikel-lesen {
   display: flex;
   flex-wrap: wrap;
@@ -217,8 +214,7 @@ section > .image-or-text {
    durch display: contents optisch zu einem durchgehenden Grid verbunden. */
 .blog-section {
   display: grid;
-  grid-template-columns:
-    repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
   align-items: stretch;
   gap: var(--space-5);
   width: min(calc(100% - 2rem), var(--content-max));
@@ -368,8 +364,7 @@ ul.archiv li + li {
 
 .container {
   display: grid;
-  grid-template-columns:
-    repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: var(--space-5);
   text-align: center;
 }
