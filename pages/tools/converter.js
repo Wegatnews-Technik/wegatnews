@@ -10,49 +10,57 @@ import {
   FiInfo,
   FiUploadCloud,
 } from "react-icons/fi";
+import { getHighestPostNumber } from "@/lib/posts";
 
 export const TARGET_WIDTH = 1200;
 export const TARGET_HEIGHT = 800;
 
-export const POSTER_WIDTH = 800;
-export const POSTER_HEIGHT = 1200;
+export async function getStaticProps() {
+  const defaultPostNumber = (Number(getHighestPostNumber())+1).toString();
 
-export default function ImageConverterPage() {
-  const [source, setSource] = useState(null);
-  const previewUrl = source?.url;
+  return {
+    props: {
+      defaultPostNumber: defaultPostNumber,
+    }
+  };
+}
+//Versuche Cloudfare bot auszuloesen
+export default function ImageConverterPage({ defaultPostNumber }) {
+  const [previewUrl, setPreviewUrl] =
+    useState(null);
 
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const [fileName, setFileName] = useState("");
+  const [fileName, setFileName] =
+    useState(defaultPostNumber);
 
+  const [originalSize, setOriginalSize] =
+    useState([
+      TARGET_WIDTH,
+      TARGET_HEIGHT,
+    ]);
+
+  const [source, setSource] = useState(null);
   const [posterMode, setPosterMode] = useState(false);
-
-  const width = posterMode ? POSTER_WIDTH : TARGET_WIDTH;
-  const height = posterMode ? POSTER_HEIGHT : TARGET_HEIGHT;
-
-  const [originalSize, setOriginalSize] = useState([
-    TARGET_WIDTH,
-    TARGET_HEIGHT,
-  ]);
 
   const fileNameValid = /^\d+$/.test(fileName.trim());
 
   const canDownload = Boolean(result?.url && fileNameValid);
 
-  const sanitizeFileName = (name) => {
-    return name
-      .trim()
-      .replace(/\.webp$/i, "")
-      .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
-      .replace(/\s+/g, "-");
+  const selectMode = (isPoster) => {
+    if (posterMode === isPoster) return;
+    setPosterMode(isPoster);
+    setResult(null);
+    setError(null);
   };
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    setSource({ file, url: URL.createObjectURL(file) });
+    setSource(file);
+    setPreviewUrl(URL.createObjectURL(file));
     setResult(null);
     setError(null);
     event.target.value = "";
@@ -69,30 +77,35 @@ export default function ImageConverterPage() {
 
     async function convert() {
       const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        throw new Error("Canvas konnte nicht erstellt werden.");
-      }
-
-      const bitmap = await createImageBitmap(source.file);
+      const bitmap = await createImageBitmap(source);
       try {
         if (cancelled) return;
         setOriginalSize([bitmap.width, bitmap.height]);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, width, height);
+        canvas.width = posterMode ? bitmap.width : TARGET_WIDTH;
+        canvas.height = posterMode ? bitmap.height : TARGET_HEIGHT;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas konnte nicht erstellt werden.");
 
-        const fit = posterMode ? Math.min : Math.max;
-        const scale = fit(width / bitmap.width, height / bitmap.height);
-        const drawWidth = bitmap.width * scale;
-        const drawHeight = bitmap.height * scale;
-        const offsetX = (width - drawWidth) / 2;
-        const offsetY = (height - drawHeight) / 2;
-
-        ctx.drawImage(bitmap, offsetX, offsetY, drawWidth, drawHeight);
+        if (posterMode) {
+          ctx.drawImage(bitmap, 0, 0);
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.max(
+            canvas.width / bitmap.width,
+            canvas.height / bitmap.height,
+          );
+          const width = bitmap.width * scale;
+          const height = bitmap.height * scale;
+          ctx.drawImage(
+            bitmap,
+            (canvas.width - width) / 2,
+            (canvas.height - height) / 2,
+            width,
+            height,
+          );
+        }
       } finally {
         bitmap.close();
       }
@@ -102,13 +115,17 @@ export default function ImageConverterPage() {
       });
 
       if (cancelled) return;
-      if (!blob) {
-        throw new Error("WebP-Konvertierung fehlgeschlagen.");
+      if (!blob) throw new Error("WebP-Konvertierung fehlgeschlagen.");
+      if (blob.type !== "image/webp") {
+        setError("Dieser Browser unterstützt den WebP-Export nicht.");
+        return;
       }
 
       resultUrl = URL.createObjectURL(blob);
       setResult({
         url: resultUrl,
+        width: canvas.width,
+        height: canvas.height,
         sizeKB: Math.round(blob.size / 1024),
       });
     }
@@ -121,9 +138,9 @@ export default function ImageConverterPage() {
       cancelled = true;
       if (resultUrl) URL.revokeObjectURL(resultUrl);
     };
-  }, [source, posterMode, width, height]);
+  }, [source, posterMode]);
 
-  const downloadName = `${sanitizeFileName(fileName)}.webp`;
+  const downloadName = `${fileName.trim()}.webp`;
 
   return (
     <>
@@ -146,8 +163,9 @@ export default function ImageConverterPage() {
             <h1>Bildconverter</h1>
 
             <p>
-              {posterMode ? "Poster vollständig einpassen" : "Bilder zuschneiden"}{" "}
-              und als WebP mit {width} × {height} px speichern.
+              {posterMode
+                ? "Poster in Originalgröße ohne Zuschnitt als WebP speichern."
+                : `Artikelbild auf ${TARGET_WIDTH} × ${TARGET_HEIGHT} px zuschneiden und als WebP speichern.`}
             </p>
           </div>
         </header>
@@ -157,7 +175,7 @@ export default function ImageConverterPage() {
             <FiInfo aria-hidden="true" />
 
             <p>
-              Bild auswählen, Artikelnummer eingeben und herunterladen. Die
+              Bild auswählen, Artikelnummer prüfen und herunterladen. Die
               Bildquelle für den Editor nicht vergessen.
             </p>
           </div>
@@ -171,7 +189,9 @@ export default function ImageConverterPage() {
               rel="noopener noreferrer"
             >
               Unsplash
-              <FiExternalLink aria-hidden="true" />
+              <FiExternalLink
+                aria-hidden="true"
+              />
             </a>
 
             <a
@@ -193,24 +213,21 @@ export default function ImageConverterPage() {
             </a>
           </div>
 
-          <div className="converter-field">
-            <label htmlFor="converter-poster-mode" className="converter-label">
-              Poster-Modus
-            </label>
-            <label className="switch">
-              <input
-                id="converter-poster-mode"
-                type="checkbox"
-                checked={posterMode}
-                onChange={(event) => {
-                  setPosterMode(event.target.checked);
-                    setResult(null);
-                    setError(null);
-                }}
-                className="converter-input"
-              />
-              <span className="slider"></span>
-            </label>
+          <div className="converter-modes" role="group" aria-label="Bildtyp">
+            <button
+              type="button"
+              aria-pressed={!posterMode}
+              onClick={() => selectMode(false)}
+            >
+              Artikelbild
+            </button>
+            <button
+              type="button"
+              aria-pressed={posterMode}
+              onClick={() => selectMode(true)}
+            >
+              Poster
+            </button>
           </div>
 
           <div className="converter-field">
@@ -316,12 +333,12 @@ export default function ImageConverterPage() {
                     src={result.url}
                     className="converter-image"
                     alt="Konvertiertes Bild"
-                    width={width}
-                    height={height}
+                    width={result.width}
+                    height={result.height}
                   />
 
                   <p className="converter-image-meta">
-                    {width} × {height} px · {result.sizeKB} KB
+                    {result.width} × {result.height} px · {result.sizeKB} KB
                   </p>
                 </article>
               ) : null}

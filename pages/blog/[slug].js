@@ -3,9 +3,8 @@ import ShareButton from "../../components/blog/ShareButton";
 import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
 import PostHead from "../../components/seo/PostHead";
 import Image from "next/image";
+import { POSTER_WIDTH, POSTER_HEIGHT } from "@/lib/imageSizes";
 import {
-  POSTER_WIDTH,
-  POSTER_HEIGHT,
   TARGET_WIDTH,
   TARGET_HEIGHT,
 } from "../tools/converter";
