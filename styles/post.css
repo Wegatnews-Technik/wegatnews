@@ -17,7 +17,6 @@
   width: min(100%, var(--post-reading-max));
   margin-inline: auto;
   padding-bottom: clamp(2rem, 5vw, 4.5rem);
-  background: transparent;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -302,8 +301,13 @@
   gap: var(--space-6);
   background-color: var(--color-surface);
   margin-top: clamp(3rem, 7vw, 5rem);
-  padding-top: var(--space-6);
+  padding: var(--space-6) clamp(1rem, 3vw, 2rem);
+  text-align: center;
   border-top: 1px solid var(--color-border);
+}
+
+.post-footer .button1 {
+  margin: 0.35rem 0.75rem 0.35rem 0;
 }
 
 .post-meta-block {
@@ -318,7 +322,7 @@
 }
 
 .post-meta-block p {
-  margin-bottom: var(--space-1);
+  margin-block: var(--space-3) var(--space-1);
   color: var(--color-text);
   font-weight: 700;
 }
@@ -375,5 +379,11 @@
 
   .post-meta-block {
     padding: var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .post-footer {
+    padding-bottom: var(--space-5);
   }
 }

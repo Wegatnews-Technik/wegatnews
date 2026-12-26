@@ -162,8 +162,8 @@ export default function SiteLayout({ children, posts = {} }) {
         />
       </Head>
 
-      <header ref={headerRef}>
-        <nav aria-label="Hauptnavigation">
+      <header className="site-header" ref={headerRef}>
+        <nav className="site-nav" aria-label="Hauptnavigation">
           <Link href="/" className="logo" aria-label="WE G(A)T NEWS – Startseite">
             <Image src="/basic-images/logo.webp" alt="WE G(A)T NEWS" width={500} height={98} />
           </Link>
@@ -212,7 +212,7 @@ export default function SiteLayout({ children, posts = {} }) {
 
       {children}
 
-      <footer>
+      <footer className="site-footer">
         <Link href="/impressum">Datenschutz</Link>
 
         <Link href="/impressum">Impressum</Link>

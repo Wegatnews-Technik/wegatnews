@@ -1,11 +1,11 @@
-header {
+.site-header {
   z-index: 1000;
   width: 100%;
   background: var(--color-brand);
   box-shadow: 0 1px 0 rgb(255 255 255 / 12%);
 }
 
-nav {
+.site-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -34,7 +34,7 @@ nav {
   border-radius: 0;
 }
 
-nav > ul {
+.site-nav > ul {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -44,11 +44,11 @@ nav > ul {
   list-style: none;
 }
 
-nav > ul li {
+.site-nav > ul li {
   margin: 0;
 }
 
-nav > ul li a {
+.site-nav > ul li a {
   display: block;
   padding: 0.55rem 0.7rem;
   border-radius: var(--radius-control);
@@ -60,12 +60,12 @@ nav > ul li a {
   transition: background-color var(--transition-fast);
 }
 
-nav > ul li a:hover {
+.site-nav > ul li a:hover {
   color: var(--color-surface);
   background: var(--color-brand-hover);
 }
 
-nav > ul li a[aria-current="page"] {
+.site-nav > ul li a[aria-current="page"] {
   background: var(--color-action);
 }
 
@@ -106,7 +106,7 @@ nav > ul li a[aria-current="page"] {
   display: none;
 }
 
-footer {
+.site-footer {
   margin-top: auto;
   padding: var(--space-6) clamp(1rem, 3vw, 2rem);
   color: var(--color-surface);
@@ -114,25 +114,25 @@ footer {
   text-align: center;
 }
 
-footer a {
+.site-footer a {
   display: inline-block;
   margin: 0.35rem 0.75rem;
   color: var(--color-surface);
   font: var(--p);
 }
 
-footer a:hover {
+.site-footer a:hover {
   color: var(--color-surface);
   text-decoration-thickness: 2px;
 }
 
-footer p {
+.site-footer p {
   margin: var(--space-3) 0 0;
   color: var(--color-surface);
 }
 
 @media (max-width: 960px) {
-  nav {
+  .site-nav {
     min-height: 4.5rem;
   }
 
@@ -140,7 +140,7 @@ footer p {
     width: min(20rem, calc(100vw - 5.5rem));
   }
 
-  nav > ul {
+  .site-nav > ul {
     display: none;
   }
 
@@ -203,7 +203,7 @@ footer p {
 }
 
 @media (max-width: 480px) {
-  nav {
+  .site-nav {
     padding-inline: 0.75rem;
   }
 
@@ -215,7 +215,7 @@ footer p {
     max-height: 2.75rem;
   }
 
-  footer {
+  .site-footer {
     padding-block: var(--space-5);
   }
 }
