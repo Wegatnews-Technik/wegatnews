@@ -3,6 +3,7 @@ import "../styles/search.css";
 import "../styles/layout.css";
 import "../styles/components.css";
 import "../styles/post.css";
+import "../styles/poster.css";
 import "../styles/tools.css";
 import "../styles/editor.css";
 import "../styles/converter.css";

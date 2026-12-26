@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiAlertCircle,
   FiCheckCircle,
@@ -18,7 +18,8 @@ export const POSTER_WIDTH = 800;
 export const POSTER_HEIGHT = 1200;
 
 export default function ImageConverterPage() {
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [source, setSource] = useState(null);
+  const previewUrl = source?.url;
 
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -27,14 +28,13 @@ export default function ImageConverterPage() {
 
   const [posterMode, setPosterMode] = useState(false);
 
-  const [targetSize, setTargetSize] = useState([TARGET_WIDTH, TARGET_HEIGHT]);
+  const width = posterMode ? POSTER_WIDTH : TARGET_WIDTH;
+  const height = posterMode ? POSTER_HEIGHT : TARGET_HEIGHT;
 
   const [originalSize, setOriginalSize] = useState([
     TARGET_WIDTH,
     TARGET_HEIGHT,
   ]);
-
-  const accept = useMemo(() => "image/*", []);
 
   const fileNameValid = /^\d+$/.test(fileName.trim());
 
@@ -48,95 +48,80 @@ export default function ImageConverterPage() {
       .replace(/\s+/g, "-");
   };
 
-  const cleanupOldPreview = () => {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-  };
-
-  const cleanupOldResult = () => {
-    if (result?.url) {
-      URL.revokeObjectURL(result.url);
-    }
-  };
-
-  const handleFileChange = async (event) => {
+  const handleFileChange = (event) => {
     const file = event.target.files?.[0];
+    if (!file) return;
 
-    if (!file) {
-      return;
-    }
-
+    setSource({ file, url: URL.createObjectURL(file) });
+    setResult(null);
     setError(null);
+    event.target.value = "";
+  };
 
-    cleanupOldResult();
-    cleanupOldPreview();
+  useEffect(() => {
+    if (previewUrl) return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
-    const preview = URL.createObjectURL(file);
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false;
+    let resultUrl;
 
-    setPreviewUrl(preview);
-
-    try {
-      const imageBitmap = await createImageBitmap(file);
-
+    async function convert() {
       const canvas = document.createElement("canvas");
-
-      canvas.width = targetSize[0];
-      canvas.height = targetSize[1];
+      canvas.width = width;
+      canvas.height = height;
 
       const ctx = canvas.getContext("2d");
-
       if (!ctx) {
         throw new Error("Canvas konnte nicht erstellt werden.");
       }
 
-      ctx.fillStyle = "#ffffff";
+      const bitmap = await createImageBitmap(source.file);
+      try {
+        if (cancelled) return;
+        setOriginalSize([bitmap.width, bitmap.height]);
 
-      ctx.fillRect(0, 0, targetSize[0], targetSize[1]);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
 
-      setOriginalSize([imageBitmap.width, imageBitmap.height]);
+        const fit = posterMode ? Math.min : Math.max;
+        const scale = fit(width / bitmap.width, height / bitmap.height);
+        const drawWidth = bitmap.width * scale;
+        const drawHeight = bitmap.height * scale;
+        const offsetX = (width - drawWidth) / 2;
+        const offsetY = (height - drawHeight) / 2;
 
-      const scale = Math.max(
-        targetSize[0] / imageBitmap.width,
-        targetSize[1] / imageBitmap.height,
-      );
-
-      const drawWidth = imageBitmap.width * scale;
-
-      const drawHeight = imageBitmap.height * scale;
-
-      const offsetX = (targetSize[0] - drawWidth) / 2;
-
-      const offsetY = (targetSize[1] - drawHeight) / 2;
-
-      ctx.drawImage(imageBitmap, offsetX, offsetY, drawWidth, drawHeight);
+        ctx.drawImage(bitmap, offsetX, offsetY, drawWidth, drawHeight);
+      } finally {
+        bitmap.close();
+      }
 
       const blob = await new Promise((resolve) => {
         canvas.toBlob(resolve, "image/webp", 0.9);
       });
 
+      if (cancelled) return;
       if (!blob) {
         throw new Error("WebP-Konvertierung fehlgeschlagen.");
       }
 
-      const url = URL.createObjectURL(blob);
-
+      resultUrl = URL.createObjectURL(blob);
       setResult({
-        url,
+        url: resultUrl,
         sizeKB: Math.round(blob.size / 1024),
       });
-
-      if (imageBitmap.close) {
-        imageBitmap.close();
-      }
-    } catch {
-      setResult(null);
-
-      setError("Fehler beim Konvertieren.");
     }
 
-    event.target.value = "";
-  };
+    convert().catch(() => {
+      if (!cancelled) setError("Fehler beim Konvertieren.");
+    });
+
+    return () => {
+      cancelled = true;
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+    };
+  }, [source, posterMode, width, height]);
 
   const downloadName = `${sanitizeFileName(fileName)}.webp`;
 
@@ -161,8 +146,8 @@ export default function ImageConverterPage() {
             <h1>Bildconverter</h1>
 
             <p>
-              Bilder automatisch auf {targetSize[0]} × {targetSize[1]} px
-              zuschneiden und als WebP speichern.
+              {posterMode ? "Poster vollständig einpassen" : "Bilder zuschneiden"}{" "}
+              und als WebP mit {width} × {height} px speichern.
             </p>
           </div>
         </header>
@@ -219,15 +204,12 @@ export default function ImageConverterPage() {
                 checked={posterMode}
                 onChange={(event) => {
                   setPosterMode(event.target.checked);
-                  if (event.target.checked) {
-                    setTargetSize([POSTER_WIDTH, POSTER_HEIGHT]);
-                  } else {
-                    setTargetSize([TARGET_WIDTH, TARGET_HEIGHT]);
-                  }
+                    setResult(null);
+                    setError(null);
                 }}
                 className="converter-input"
               />
-              <span class="slider"></span>
+              <span className="slider"></span>
             </label>
           </div>
 
@@ -266,7 +248,7 @@ export default function ImageConverterPage() {
 
               <input
                 type="file"
-                accept={accept}
+                accept="image/*"
                 onChange={handleFileChange}
                 className="converter-hidden-input"
               />
@@ -334,12 +316,12 @@ export default function ImageConverterPage() {
                     src={result.url}
                     className="converter-image"
                     alt="Konvertiertes Bild"
-                    width={targetSize[0]}
-                    height={targetSize[1]}
+                    width={width}
+                    height={height}
                   />
 
                   <p className="converter-image-meta">
-                    {targetSize[0]} × {targetSize[1]} px · {result.sizeKB} KB
+                    {width} × {height} px · {result.sizeKB} KB
                   </p>
                 </article>
               ) : null}

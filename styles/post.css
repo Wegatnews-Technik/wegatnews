@@ -75,7 +75,8 @@
 }
 
 .post-media .poster {
-    aspect-ratio: 2/3;
+  aspect-ratio: auto;
+  object-fit: contain;
 }
 
 /* Artikeltitel */

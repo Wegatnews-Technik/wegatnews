@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiShare2 } from "react-icons/fi";
+import ShareButton from "../../components/blog/ShareButton";
 import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
 import PostHead from "../../components/seo/PostHead";
 import Image from "next/image";
@@ -11,23 +11,7 @@ import {
 } from "../tools/converter";
 
 export default function Post({ post }) {
-  async function handleShare() {
-    const articleUrl = window.location.href;
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: post.title,
-          url: articleUrl,
-        });
-      } else {
-        await navigator.clipboard.writeText(articleUrl);
-        alert("Link kopiert");
-      }
-    } catch (error) {
-      console.error("Teilen fehlgeschlagen:", error);
-    }
-  }
+  const isPoster = post.type === "poster";
 
   return (
     <>
@@ -39,15 +23,13 @@ export default function Post({ post }) {
         >
           {post.image ? (
             <div className="post-media">
-              {
-                <Image
-                  src={post.image}
-                  alt={post.title}
-                  className={`post-image${post.type == "poster" ? " poster" : ""}`}
-                  width={post.type == "poster" ? POSTER_WIDTH : TARGET_WIDTH}
-                  height={post.type == "poster" ? POSTER_HEIGHT : TARGET_HEIGHT}
-                />
-              }
+              <Image
+                src={post.image}
+                alt={post.image_alt || post.title}
+                className={isPoster ? "post-image poster" : "post-image"}
+                width={isPoster ? POSTER_WIDTH : TARGET_WIDTH}
+                height={isPoster ? POSTER_HEIGHT : TARGET_HEIGHT}
+              />
             </div>
           ) : null}
 
@@ -55,15 +37,7 @@ export default function Post({ post }) {
             <h1 className="post-title">{post.title}</h1>
 
             <div className="post-actions">
-              <button
-                type="button"
-                onClick={handleShare}
-                className="post-share-button"
-                aria-label={`Artikel ${post.title} teilen`}
-                title="Artikel teilen"
-              >
-                <FiShare2 aria-hidden="true" />
-              </button>
+              <ShareButton post={post} className="post-share-button" />
 
               {post.tags.map((tag) => (
                 <Link
