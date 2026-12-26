@@ -179,8 +179,6 @@ section > .image-or-text {
   margin-bottom: 0;
 }
 
-/* Die Blog-Section ist das einzige Raster. Vorhandene Vierergruppen werden
-   durch display: contents optisch zu einem durchgehenden Grid verbunden. */
 .blog-section {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
@@ -190,10 +188,6 @@ section > .image-or-text {
   margin-inline: auto;
   padding-block: var(--space-6) var(--space-10);
   text-align: left;
-}
-
-.blog-container {
-  display: contents;
 }
 
 .blog-entry {
@@ -310,14 +304,6 @@ section > .image-or-text {
 
 .archiv {
   text-align: left;
-}
-
-ul.archiv {
-  padding-left: 1.25rem;
-}
-
-ul.archiv li + li {
-  margin-top: var(--space-2);
 }
 
 .container {

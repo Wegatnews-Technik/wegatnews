@@ -1,36 +1,30 @@
 import { FiShare2 } from "react-icons/fi";
 
-export default function ShareButton({
-  title = "wegatnews",
-  text = "Schau dir diese Seite an:",
-  url,
-  className = "",
-}) {
+export default function ShareButton({ title, text, href }) {
   async function handleShare() {
-    const shareUrl = url || window.location.href;
-
-    const shareData = {
-      title,
-      text,
-      url: shareUrl,
-    };
+    const url = href ? new URL(href, window.location.origin).href : window.location.href;
 
     try {
       if (navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({ title, url, ...(text && { text }) });
       } else {
-        await navigator.clipboard.writeText(shareUrl);
-        alert("Link copied.");
+        await navigator.clipboard.writeText(url);
+        alert("Link kopiert");
       }
     } catch (error) {
-      console.error("Share failed:", error);
+      if (error.name !== "AbortError") console.error("Teilen fehlgeschlagen:", error);
     }
   }
 
   return (
-    <button type="button" onClick={handleShare} className={className}>
-      <FiShare2 style={{ marginRight: "8px" }} />
-      Share
+    <button
+      type="button"
+      onClick={handleShare}
+      className="share-button"
+      aria-label={`Artikel ${title} teilen`}
+      title="Artikel teilen"
+    >
+      <FiShare2 aria-hidden="true" />
     </button>
   );
 }

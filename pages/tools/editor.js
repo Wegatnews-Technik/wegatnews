@@ -4,12 +4,12 @@ import { useState } from "react";
 import { FiAlertTriangle, FiCode, FiDownload, FiEdit3 } from "react-icons/fi";
 import MetadataFields from "../../components/editor/MetadataFields";
 import TagFields from "../../components/editor/TagFields";
-import { createSlug, serializePost, validatePost } from "../../lib/markdown";
-import { getHighestPostNumber } from "../../lib/posts";
+import { createSlug } from "../../lib/slug";
+import { serializePost, validatePost } from "../../lib/markdown";
+import { getNextPostNumber } from "../../lib/posts";
 
-export async function getStaticProps() {
-  const defaultPostNumber = String(Number(getHighestPostNumber()) + 1);
-  return { props: { defaultPostNumber } };
+export function getStaticProps() {
+  return { props: { defaultPostNumber: getNextPostNumber() } };
 }
 
 const MarkdownCkEditor = dynamic(() => import("../../components/MarkdownCkEditor"), {

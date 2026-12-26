@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FiShare2 } from "react-icons/fi";
+import ShareButton from "../../components/layout/ShareButton";
 import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
 import PostHead from "../../components/seo/PostHead";
 import PostTags from "../../components/blog/PostTags";
@@ -7,24 +7,6 @@ import Image from "next/image";
 import { TARGET_WIDTH, TARGET_HEIGHT } from "../tools/converter";
 
 export default function Post({ post }) {
-  async function handleShare() {
-    const articleUrl = window.location.href;
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: post.title,
-          url: articleUrl,
-        });
-      } else {
-        await navigator.clipboard.writeText(articleUrl);
-        alert("Link kopiert");
-      }
-    } catch (error) {
-      console.error("Teilen fehlgeschlagen:", error);
-    }
-  }
-
   return (
     <>
       <PostHead post={post} />
@@ -47,15 +29,7 @@ export default function Post({ post }) {
             <h1 className="post-title">{post.title}</h1>
 
             <div className="post-actions">
-              <button
-                type="button"
-                onClick={handleShare}
-                className="share-button"
-                aria-label={`Artikel ${post.title} teilen`}
-                title="Artikel teilen"
-              >
-                <FiShare2 aria-hidden="true" />
-              </button>
+              <ShareButton title={post.title} />
 
               <PostTags tags={post.tags} />
             </div>

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import matter from "gray-matter";
-import { createSlug, serializePost, validatePost } from "../lib/markdown.js";
+import { createSlug, resolvePostSlug } from "../lib/slug.js";
+import { serializePost, validatePost } from "../lib/markdown.js";
 
 const draft = {
   title: 'Musik\\Kunst: "Vorhang auf!"',
@@ -45,7 +46,12 @@ test("only metadata is collapsed to a single line, preserving Markdown indentati
   assert.equal(content, "\n" + contentMarkdown);
 });
 
-test("the editor preserves its slug rules for German text and punctuation", () => {
+test("editor and article loader agree on slug rules and preserve existing URLs", () => {
+  assert.equal(resolvePostSlug("39.md", { title: "Auf in's SLZ" }), "auf-ins-slz");
+  assert.equal(
+    resolvePostSlug("39.md", { title: "New title", slug: "original-url" }),
+    "original-url",
+  );
   assert.equal(createSlug(" Auf in's SLZ "), "auf-ins-slz");
   assert.equal(createSlug("Über die Straße – 15.04"), "ueber-die-strasse-1504");
 });

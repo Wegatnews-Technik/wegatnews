@@ -1,31 +1,11 @@
 import Link from "next/link";
-import { FiShare2 } from "react-icons/fi";
+import ShareButton from "../layout/ShareButton";
 import Image from "next/image";
 import PostTags from "./PostTags";
 import { TARGET_WIDTH, TARGET_HEIGHT } from "../../pages/tools/converter";
 
 export default function PostCard({ post }) {
-  async function handleShare(event) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const articleUrl = `${window.location.origin}/blog/${post.slug}`;
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: post.title,
-          text: post.preview,
-          url: articleUrl,
-        });
-      } else {
-        await navigator.clipboard.writeText(articleUrl);
-        alert("Link kopiert");
-      }
-    } catch (error) {
-      console.error("Teilen fehlgeschlagen:", error);
-    }
-  }
+  const href = `/blog/${post.slug}`;
 
   return (
     <div className="blog-entry">
@@ -44,19 +24,11 @@ export default function PostCard({ post }) {
       </div>
 
       <div className="blog-entry-actions">
-        <Link href={`/blog/${post.slug}`} className="blog-entry-readmore">
+        <Link href={href} className="blog-entry-readmore">
           Artikel lesen
         </Link>
 
-        <button
-          type="button"
-          onClick={handleShare}
-          className="share-button"
-          aria-label={`Artikel ${post.title} teilen`}
-          title="Artikel teilen"
-        >
-          <FiShare2 aria-hidden="true" />
-        </button>
+        <ShareButton title={post.title} text={post.preview} href={href} />
       </div>
     </div>
   );

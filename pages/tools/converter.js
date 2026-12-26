@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   FiAlertCircle,
   FiCheckCircle,
@@ -10,21 +10,15 @@ import {
   FiInfo,
   FiUploadCloud,
 } from "react-icons/fi";
-import { getHighestPostNumber } from "@/lib/posts";
+import { getNextPostNumber } from "@/lib/posts";
 
 export const TARGET_WIDTH = 1200;
 export const TARGET_HEIGHT = 800;
 
-export async function getStaticProps() {
-  const defaultPostNumber = (Number(getHighestPostNumber()) + 1).toString();
-
-  return {
-    props: {
-      defaultPostNumber: defaultPostNumber,
-    },
-  };
+export function getStaticProps() {
+  return { props: { defaultPostNumber: getNextPostNumber() } };
 }
-//Versuche Cloudfare bot auszuloesen
+
 export default function ImageConverterPage({ defaultPostNumber }) {
   const [previewUrl, setPreviewUrl] = useState(null);
 
@@ -34,8 +28,6 @@ export default function ImageConverterPage({ defaultPostNumber }) {
   const [fileName, setFileName] = useState(defaultPostNumber);
 
   const [originalSize, setOriginalSize] = useState([TARGET_WIDTH, TARGET_HEIGHT]);
-
-  const accept = useMemo(() => "image/*", []);
 
   const fileNameValid = /^\d+$/.test(fileName.trim());
 
@@ -226,7 +218,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
 
               <input
                 type="file"
-                accept={accept}
+                accept="image/*"
                 onChange={handleFileChange}
                 className="converter-hidden-input"
               />
