@@ -2,8 +2,7 @@ import { useRouter } from "next/router";
 import ReactPaginate from "react-paginate";
 
 function getPageHref(basePath, page) {
-  const cleanBasePath =
-    basePath === "/" ? "" : basePath.replace(/\/$/, "");
+  const cleanBasePath = basePath === "/" ? "" : basePath.replace(/\/$/, "");
 
   if (page === 1) {
     return cleanBasePath || "/";
@@ -12,11 +11,7 @@ function getPageHref(basePath, page) {
   return `${cleanBasePath}/seite/${page}`;
 }
 
-export default function Pagination({
-  currentPage,
-  pageCount,
-  basePath = "/",
-}) {
+export default function Pagination({ currentPage, pageCount, basePath = "/" }) {
   const router = useRouter();
 
   function handlePageChange({ selected }) {

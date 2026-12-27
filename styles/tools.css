@@ -19,8 +19,7 @@
 
 .tools-grid {
   display: grid;
-  grid-template-columns:
-    repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: var(--space-5);
 }
 
@@ -30,17 +29,12 @@
   min-width: 0;
   min-height: 16rem;
   padding: var(--space-6);
-
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-
   color: var(--color-text);
   background: var(--color-surface);
-
   box-shadow: var(--shadow-card);
-
   text-decoration: none;
-
   transition:
     transform var(--transition-normal),
     box-shadow var(--transition-normal),
@@ -49,11 +43,8 @@
 
 .tool-overview-card:hover {
   border-color: var(--color-brand);
-
   color: var(--color-text);
-
   box-shadow: var(--shadow-card-hover);
-
   transform: translateY(-0.25rem);
 }
 
@@ -63,16 +54,13 @@
 
 .tool-overview-card p {
   margin-bottom: var(--space-5);
-
   color: var(--color-text-muted);
 }
 
 .tool-overview-icon {
   width: 2rem;
   height: 2rem;
-
   margin-bottom: var(--space-5);
-
   color: var(--color-brand);
 }
 
@@ -80,20 +68,15 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-
   margin-top: auto;
-
   color: var(--color-brand);
-
   font-weight: 700;
 }
 
 .tool-overview-action svg {
   flex: 0 0 auto;
-
   width: 1rem;
   height: 1rem;
-
   transition: transform var(--transition-fast);
 }
 
@@ -113,5 +96,103 @@
   .tool-overview-card {
     min-height: 14rem;
     padding: var(--space-5);
+  }
+}
+
+/* Editor und Bildconverter */
+
+.tool-page {
+  max-width: 64rem;
+  padding-block: var(--space-10);
+  --tool-danger: #b42318;
+  --tool-danger-bg: #fff4f2;
+}
+
+.tool-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+  background-color: var(--color-surface);
+}
+
+.tool-header h1 {
+  margin-bottom: var(--space-2);
+}
+
+.tool-header p {
+  margin-bottom: 0;
+  color: var(--color-text-muted);
+  font: var(--p-big);
+}
+
+.tool-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: var(--radius-card);
+  color: var(--color-brand);
+  background: rgb(0 102 150 / 9%);
+}
+
+.tool-card {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.tool-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-weight: 650;
+}
+
+.tool-label svg {
+  color: var(--color-brand);
+}
+
+.tool-input {
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.tool-input:focus {
+  border-color: var(--color-brand);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(0 102 150 / 12%);
+}
+
+.tool-input-error {
+  border-color: var(--tool-danger);
+}
+
+.tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (max-width: 42rem) {
+  .tool-card {
+    padding: var(--space-4);
+  }
+
+  .tool-button {
+    width: 100%;
   }
 }

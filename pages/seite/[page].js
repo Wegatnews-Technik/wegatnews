@@ -1,9 +1,6 @@
 import Head from "next/head";
 import { getAllPosts } from "../../lib/posts";
-import {
-  getPageData,
-  getPagePaths,
-} from "../../lib/pagination";
+import { getPageData, getPagePaths } from "../../lib/pagination";
 import PostListing from "../../components/blog/PostListing";
 
 export function getStaticPaths() {
@@ -29,25 +26,14 @@ export function getStaticProps({ params }) {
   };
 }
 
-export default function PostsPage({
-  posts,
-  currentPage,
-  pageCount,
-}) {
+export default function PostsPage({ posts, currentPage, pageCount }) {
   return (
     <main>
       <Head>
-        <title>
-          Artikel – Seite {currentPage} | WE G(A)T NEWS
-        </title>
+        <title>Artikel – Seite {currentPage} | WE G(A)T NEWS</title>
       </Head>
 
-      <PostListing
-        posts={posts}
-        currentPage={currentPage}
-        pageCount={pageCount}
-        basePath="/"
-      />
+      <PostListing posts={posts} currentPage={currentPage} pageCount={pageCount} basePath="/" />
     </main>
   );
 }

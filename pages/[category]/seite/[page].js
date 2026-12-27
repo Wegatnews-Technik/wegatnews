@@ -1,24 +1,19 @@
 import { getPostsByTag } from "../../../lib/posts";
-import {
-  getPageData,
-  getPagePaths,
-} from "../../../lib/pagination";
+import { getPageData, getPagePaths } from "../../../lib/pagination";
 import { CATEGORIES } from "../../../lib/categories";
 import CategoryPage from "../../../components/blog/CategoryPage";
 
 export function getStaticPaths() {
-  const paths = Object.entries(CATEGORIES).flatMap(
-    ([categorySlug, category]) => {
-      const posts = getPostsByTag(category.tag);
+  const paths = Object.entries(CATEGORIES).flatMap(([categorySlug, category]) => {
+    const posts = getPostsByTag(category.tag);
 
-      return getPagePaths(posts).map(({ params }) => ({
-        params: {
-          category: categorySlug,
-          page: params.page,
-        },
-      }));
-    },
-  );
+    return getPagePaths(posts).map(({ params }) => ({
+      params: {
+        category: categorySlug,
+        page: params.page,
+      },
+    }));
+  });
 
   return {
     paths,
@@ -35,10 +30,7 @@ export function getStaticProps({ params }) {
     };
   }
 
-  const pageData = getPageData(
-    getPostsByTag(category.tag),
-    params.page,
-  );
+  const pageData = getPageData(getPostsByTag(category.tag), params.page);
 
   if (!pageData) {
     return {

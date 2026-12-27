@@ -9,17 +9,13 @@ export default function UeberUnsIndex() {
           <div className="image-or-text">
             <h2>Gründung</h2>
             <p>
-              Die Schülerzeitung wurde gegründet, um Schülern eine Plattform zu
-              bieten, auf der sie interessante Artikel und Meinungen
-              veröffentlichen können.
-
-              Unsere Mission ist es, unterschiedliche
-              Stimmen in unserer Schule hörbar zu machen und Themen
-              anzusprechen, die oft überstehen werden. Die Schülerzeitung ist
-              laut hartnäckig und setzt sich für das Allgemeinwohl ihrer
-              Mitmenschen ein: als Schüler, Bürger und Freie Menschen. Egal wie
-              kontrovers oder „klein“ das Thema sein mag: Eure Anliegen sind
-              unsere und wir nehmen daher jeden Beitrag seriös wahr.
+              Die Schülerzeitung wurde gegründet, um Schülern eine Plattform zu bieten, auf der sie
+              interessante Artikel und Meinungen veröffentlichen können. Unsere Mission ist es,
+              unterschiedliche Stimmen in unserer Schule hörbar zu machen und Themen anzusprechen,
+              die oft überstehen werden. Die Schülerzeitung ist laut hartnäckig und setzt sich für
+              das Allgemeinwohl ihrer Mitmenschen ein: als Schüler, Bürger und Freie Menschen. Egal
+              wie kontrovers oder „klein“ das Thema sein mag: Eure Anliegen sind unsere und wir
+              nehmen daher jeden Beitrag seriös wahr.
             </p>
           </div>
           <div className="image-or-text">
@@ -60,9 +56,8 @@ export default function UeberUnsIndex() {
           <div className="image-or-text">
             <h2>Lehrer</h2>
             <p>
-              Wir versuchen so unabhängig wie möglich zu arbeiten, dennoch haben
-              und einige Lehrkäfte so tatkräftig unterstützt, dass sie auch fest
-              zum Team gehören🙏.{" "}
+              Wir versuchen so unabhängig wie möglich zu arbeiten, dennoch haben und einige
+              Lehrkäfte so tatkräftig unterstützt, dass sie auch fest zum Team gehören🙏.{" "}
             </p>
             <p>
               Herr Pollheim

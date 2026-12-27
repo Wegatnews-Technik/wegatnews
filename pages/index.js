@@ -10,11 +10,7 @@ export async function getStaticProps() {
   };
 }
 
-export default function Blog({
-  posts,
-  currentPage,
-  pageCount,
-}) {
+export default function Blog({ posts, currentPage, pageCount }) {
   return (
     <>
       <div className="welcome-container">
@@ -23,28 +19,19 @@ export default function Blog({
         </h2>
       </div>
 
-      <PostListing
-        posts={posts}
-        currentPage={currentPage}
-        pageCount={pageCount}
-        basePath="/"
-      />
+      <PostListing posts={posts} currentPage={currentPage} pageCount={pageCount} basePath="/" />
 
       <section>
         <div className="image-or-text">
           <h2>Ideen, Artikel, Probleme, Fragen?</h2>
 
           <p>
-            Einfach per Teams oder E-Mail an Vincent Cui (Technik), oder an
-            Ouijdan Hussein (Inhalt)
+            Einfach per Teams oder E-Mail an Vincent Cui (Technik), oder an Ouijdan Hussein (Inhalt)
           </p>
 
           <p>wegatnews@outlook.de</p>
 
-          <p>
-            Wir treffen uns jeden Donnerstag in der Mittagspause vor den
-            Computerräumen.
-          </p>
+          <p>Wir treffen uns jeden Donnerstag in der Mittagspause vor den Computerräumen.</p>
 
           <p>Komm doch einfach mal vorbei!</p>
         </div>

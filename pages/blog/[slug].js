@@ -1,33 +1,32 @@
-import Link from "next/link";
-import ShareButton from "../../components/blog/ShareButton";
-import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
-import PostHead from "../../components/seo/PostHead";
 import Image from "next/image";
-import { POSTER_WIDTH, POSTER_HEIGHT } from "@/lib/imageSizes";
+import Link from "next/link";
+import PostTags from "../../components/blog/PostTags";
+import ShareButton from "../../components/blog/ShareButton";
+import PostHead from "../../components/seo/PostHead";
+import { getAllPostSlugs, getPostBySlug } from "../../lib/posts";
 import {
-  TARGET_WIDTH,
-  TARGET_HEIGHT,
-} from "../tools/converter";
+  ARTICLE_IMAGE_WIDTH,
+  ARTICLE_IMAGE_HEIGHT,
+  POSTER_WIDTH,
+  POSTER_HEIGHT,
+} from "../../lib/images";
 
 export default function Post({ post }) {
   const isPoster = post.type === "poster";
-
   return (
     <>
       <PostHead post={post} />
 
       <article className="post">
-        <header
-          className={`post-hero${post.image ? "" : " post-hero--text-only"}`}
-        >
+        <header className="post-hero">
           {post.image ? (
             <div className="post-media">
               <Image
                 src={post.image}
                 alt={post.image_alt || post.title}
                 className={isPoster ? "post-image poster" : "post-image"}
-                width={isPoster ? POSTER_WIDTH : TARGET_WIDTH}
-                height={isPoster ? POSTER_HEIGHT : TARGET_HEIGHT}
+                width={isPoster ? POSTER_WIDTH : ARTICLE_IMAGE_WIDTH}
+                height={isPoster ? POSTER_HEIGHT : ARTICLE_IMAGE_HEIGHT}
               />
             </div>
           ) : null}
@@ -36,19 +35,9 @@ export default function Post({ post }) {
             <h1 className="post-title">{post.title}</h1>
 
             <div className="post-actions">
-              <ShareButton post={post} className="post-share-button" />
+              <ShareButton post={post} currentPage />
 
-              {post.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  className={`${tag} tag`}
-                  href={`/${
-                    tag === "Umfrage" ? "umfragen" : tag.toLowerCase()
-                  }`}
-                >
-                  {tag}
-                </Link>
-              ))}
+              <PostTags tags={post.tags} />
             </div>
           </div>
         </header>

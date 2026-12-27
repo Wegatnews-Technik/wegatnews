@@ -1,22 +1,13 @@
 import Head from "next/head";
 import Link from "next/link";
-import {
-  FiTrendingUp,
-  FiArrowRight,
-  FiEdit3,
-  FiExternalLink,
-  FiImage,
-} from "react-icons/fi";
+import { FiTrendingUp, FiArrowRight, FiEdit3, FiExternalLink, FiImage } from "react-icons/fi";
 
 export default function ToolsIndexPage() {
   return (
     <>
       <Head>
         <title>Redaktions-Tools | WE G(A)T NEWS</title>
-        <meta
-          name="description"
-          content="Werkzeuge für die Redaktion von WE G(A)T NEWS"
-        />
+        <meta name="description" content="Werkzeuge für die Redaktion von WE G(A)T NEWS" />
       </Head>
 
       <section className="tools-overview">
@@ -24,8 +15,7 @@ export default function ToolsIndexPage() {
           <h1>Tools für Redaktion und Leserschaft</h1>
 
           <p className="tools-overview-intro">
-            Kleine Werkzeuge für Artikel, Bilder und die Verwaltung von WE G(A)T
-            NEWS.
+            Kleine Werkzeuge für Artikel, Bilder und die Verwaltung von WE G(A)T NEWS.
           </p>
         </div>
 
@@ -53,10 +43,7 @@ export default function ToolsIndexPage() {
 
             <h2>Texteditor</h2>
 
-            <p>
-              Artikel vorbereiten, Metadaten eintragen und als Markdown
-              herunterladen.
-            </p>
+            <p>Artikel vorbereiten, Metadaten eintragen und als Markdown herunterladen.</p>
 
             <span className="tool-overview-action">
               Editor öffnen
@@ -69,10 +56,7 @@ export default function ToolsIndexPage() {
 
             <h2>Bildconverter</h2>
 
-            <p>
-              Bilder auf das richtige Format bringen und als WebP für Artikel
-              speichern.
-            </p>
+            <p>Bilder auf das richtige Format bringen und als WebP für Artikel speichern.</p>
 
             <span className="tool-overview-action">
               Converter öffnen

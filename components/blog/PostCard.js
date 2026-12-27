@@ -1,16 +1,19 @@
+import Image from "next/image";
 import Link from "next/link";
 import ShareButton from "./ShareButton";
-import Image from "next/image";
-import { TARGET_WIDTH, TARGET_HEIGHT } from "../../pages/tools/converter";
+import PostTags from "./PostTags";
+import { ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT } from "../../lib/images";
 
 export default function PostCard({ post }) {
+  const href = `/blog/${post.slug}`;
+
   return (
     <div className="blog-entry">
       <Image
         src={post.image}
         alt={post.title}
-        width={TARGET_WIDTH}
-        height={TARGET_HEIGHT}
+        width={ARTICLE_IMAGE_WIDTH}
+        height={ARTICLE_IMAGE_HEIGHT}
       />
       <h3>{post.title}</h3>
       <p className="blog-entry-preview">{post.preview}...</p>
@@ -22,14 +25,11 @@ export default function PostCard({ post }) {
           year: "numeric",
         })}{" "}
         · {post.author}
-        {post.tags.map((tag) =>
-          <Link key={tag} className={"tag " + tag} href={"/" + (tag == "Umfrage" ? "umfragen" : tag.toLowerCase())}>
-            {tag}
-          </Link>)}
+        <PostTags tags={post.tags} />
       </div>
 
       <div className="blog-entry-actions">
-        <Link href={`/blog/${post.slug}`} className="blog-entry-readmore">
+        <Link href={href} className="blog-entry-readmore">
           Artikel lesen
         </Link>
 

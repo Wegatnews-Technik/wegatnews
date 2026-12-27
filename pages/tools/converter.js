@@ -10,36 +10,22 @@ import {
   FiInfo,
   FiUploadCloud,
 } from "react-icons/fi";
-import { getHighestPostNumber } from "@/lib/posts";
+import { getNextPostNumber } from "../../lib/posts";
+import { ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT } from "../../lib/images";
 
-export const TARGET_WIDTH = 1200;
-export const TARGET_HEIGHT = 800;
-
-export async function getStaticProps() {
-  const defaultPostNumber = (Number(getHighestPostNumber())+1).toString();
-
-  return {
-    props: {
-      defaultPostNumber: defaultPostNumber,
-    }
-  };
+export function getStaticProps() {
+  return { props: { defaultPostNumber: getNextPostNumber() } };
 }
-//Versuche Cloudfare bot auszuloesen
+
 export default function ImageConverterPage({ defaultPostNumber }) {
-  const [previewUrl, setPreviewUrl] =
-    useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
 
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const [fileName, setFileName] =
-    useState(defaultPostNumber);
+  const [fileName, setFileName] = useState(defaultPostNumber);
 
-  const [originalSize, setOriginalSize] =
-    useState([
-      TARGET_WIDTH,
-      TARGET_HEIGHT,
-    ]);
+  const [originalSize, setOriginalSize] = useState([ARTICLE_IMAGE_WIDTH, ARTICLE_IMAGE_HEIGHT]);
 
   const [source, setSource] = useState(null);
   const [posterMode, setPosterMode] = useState(false);
@@ -82,8 +68,8 @@ export default function ImageConverterPage({ defaultPostNumber }) {
         if (cancelled) return;
         setOriginalSize([bitmap.width, bitmap.height]);
 
-        canvas.width = posterMode ? bitmap.width : TARGET_WIDTH;
-        canvas.height = posterMode ? bitmap.height : TARGET_HEIGHT;
+        canvas.width = posterMode ? bitmap.width : ARTICLE_IMAGE_WIDTH;
+        canvas.height = posterMode ? bitmap.height : ARTICLE_IMAGE_HEIGHT;
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Canvas konnte nicht erstellt werden.");
 
@@ -92,10 +78,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
         } else {
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-          const scale = Math.max(
-            canvas.width / bitmap.width,
-            canvas.height / bitmap.height,
-          );
+          const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height);
           const width = bitmap.width * scale;
           const height = bitmap.height * scale;
           ctx.drawImage(
@@ -147,15 +130,12 @@ export default function ImageConverterPage({ defaultPostNumber }) {
       <Head>
         <title>Bildconverter | WE G(A)T NEWS</title>
 
-        <meta
-          name="description"
-          content="Bilder für WE G(A)T NEWS ins richtige Format bringen"
-        />
+        <meta name="description" content="Bilder für WE G(A)T NEWS ins richtige Format bringen" />
       </Head>
 
-      <section className="converter-page">
-        <header className="converter-page-header">
-          <div className="converter-page-icon" aria-hidden="true">
+      <section className="tool-page converter-page">
+        <header className="tool-header">
+          <div className="tool-icon" aria-hidden="true">
             <FiImage />
           </div>
 
@@ -165,73 +145,51 @@ export default function ImageConverterPage({ defaultPostNumber }) {
             <p>
               {posterMode
                 ? "Poster in Originalgröße ohne Zuschnitt als WebP speichern."
-                : `Artikelbild auf ${TARGET_WIDTH} × ${TARGET_HEIGHT} px zuschneiden und als WebP speichern.`}
+                : `Artikelbild auf ${ARTICLE_IMAGE_WIDTH} × ${ARTICLE_IMAGE_HEIGHT} px zuschneiden und als WebP speichern.`}
             </p>
           </div>
         </header>
 
-        <div className="converter-card">
+        <div className="tool-card">
           <div className="converter-notice">
             <FiInfo aria-hidden="true" />
 
             <p>
-              Bild auswählen, Artikelnummer prüfen und herunterladen. Die
-              Bildquelle für den Editor nicht vergessen.
+              Bild auswählen, Artikelnummer prüfen und herunterladen. Die Bildquelle für den Editor
+              nicht vergessen.
             </p>
           </div>
 
           <div className="converter-source-links">
             <span>Websites zur Bildsuche:</span>
 
-            <a
-              href="https://unsplash.com/de"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href="https://unsplash.com/de" target="_blank" rel="noopener noreferrer">
               Unsplash
-              <FiExternalLink
-                aria-hidden="true"
-              />
+              <FiExternalLink aria-hidden="true" />
             </a>
 
-            <a
-              href="https://www.pexels.com/de-de/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href="https://www.pexels.com/de-de/" target="_blank" rel="noopener noreferrer">
               Pexels
               <FiExternalLink aria-hidden="true" />
             </a>
 
-            <a
-              href="https://pixabay.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href="https://pixabay.com/" target="_blank" rel="noopener noreferrer">
               Pixabay
               <FiExternalLink aria-hidden="true" />
             </a>
           </div>
 
           <div className="converter-modes" role="group" aria-label="Bildtyp">
-            <button
-              type="button"
-              aria-pressed={!posterMode}
-              onClick={() => selectMode(false)}
-            >
+            <button type="button" aria-pressed={!posterMode} onClick={() => selectMode(false)}>
               Artikelbild
             </button>
-            <button
-              type="button"
-              aria-pressed={posterMode}
-              onClick={() => selectMode(true)}
-            >
+            <button type="button" aria-pressed={posterMode} onClick={() => selectMode(true)}>
               Poster
             </button>
           </div>
 
           <div className="converter-field">
-            <label htmlFor="converter-file-name" className="converter-label">
+            <label htmlFor="converter-file-name" className="tool-label">
               Artikelnummer
             </label>
 
@@ -243,8 +201,8 @@ export default function ImageConverterPage({ defaultPostNumber }) {
               value={fileName}
               onChange={(event) => setFileName(event.target.value)}
               placeholder="z. B. 44"
-              className={`converter-input ${
-                fileName.trim() && !fileNameValid ? "converter-input-error" : ""
+              className={`tool-input ${
+                fileName.trim() && !fileNameValid ? "tool-input-error" : ""
               }`.trim()}
             />
           </div>
@@ -258,7 +216,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
           ) : null}
 
           <div className="converter-actions">
-            <label className="converter-upload-button">
+            <label className="tool-button converter-upload-button">
               <FiUploadCloud aria-hidden="true" />
 
               <span>Bild auswählen</span>
@@ -280,7 +238,7 @@ export default function ImageConverterPage({ defaultPostNumber }) {
                 }
               }}
               aria-disabled={!canDownload}
-              className={`converter-download-button ${
+              className={`tool-button converter-download-button ${
                 canDownload ? "" : "is-disabled"
               }`.trim()}
             >
