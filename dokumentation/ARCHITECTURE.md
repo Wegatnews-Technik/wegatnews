@@ -28,8 +28,7 @@ posts/          Markdown-Artikel
 public/         Artikelbilder, weitere Assets, RSS-Feed
 styles/         Globale CSS-Dateien
 scripts/        Artikelprüfung und RSS-Generierung
-unit/           Unit-Tests für die Artikellogik
-tests/          End-to-End-Tests
+tests/          Tests für die Artikellogik (*.test.js) und Browser-Tests (*.spec.ts)
 ```
 
 ## Systemarchitektur

@@ -18,7 +18,7 @@
     "test": "npx playwright test",
     "validate-posts": "node scripts/validate-posts.js",
     "generate-rss": "node scripts/generate-rss.js",
-    "test:unit": "node --test \"unit/*.test.js\""
+    "test:unit": "node --test \"tests/*.test.js\""
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^11.1.2",
