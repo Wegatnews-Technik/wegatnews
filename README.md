@@ -35,7 +35,7 @@ npm run test:unit
 npm run build
 ```
 
-`npm run format` formatiert JavaScript, TypeScript und CSS.
+`npm run format` formatiert JavaScript, TypeScript und CSS. Die Prettier-Einstellungen stehen in `package.json`.
 
 Alle Tests liegen in `tests/`. Mit `npm run test:unit` prüfst du die Artikellogik (`*.test.js`) ohne Browser oder Server.
 

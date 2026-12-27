@@ -6,6 +6,9 @@
   "engines": {
     "node": ">=24 <25"
   },
+  "prettier": {
+    "printWidth": 100
+  },
   "scripts": {
     "dev": "next dev",
     "prebuild": "npm run validate-posts && npm run generate-rss",
